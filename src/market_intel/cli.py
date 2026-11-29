@@ -15,7 +15,8 @@ from .offline import connect, ingest_fixture, render, replay_report
 from .pipeline.capture_state import checkpoint
 from .ops.backup import create_backup, restore_backup, verify_backup
 from .report.verify import verify_report
-from .report.session_brief import render_session_brief, replay_session_brief, verify_session_brief
+from .report.conflicts import inspect_session_brief_conflicts, render_session_brief_conflicts_markdown
+from .report.session_brief import _safe_file, render_session_brief, replay_session_brief, verify_session_brief
 from .report.weekly_review import render_synthetic_week_markdown
 from .llm import ModelClient, ModelError, Policy
 from .llm.deepseek import DeepSeekTransport
@@ -167,9 +168,44 @@ def _deepseek_command(args):
             "budget_by_utc_day": {day: client.usage(day) for day in sorted({started_day, now()[:10]})}}
 
 
+class _ConflictArgumentParser(argparse.ArgumentParser):
+    def error(self, _message):
+        raise ValueError("session_brief_conflicts_invalid") from None
+
+
+def _conflict_failure():
+    print(json.dumps({"status": "failed", "error_type": "ValueError",
+                      "reason": "session_brief_conflicts_invalid"}), file=sys.stderr)
+    return 1
+
+
+def _inspect_conflicts_command(args):
+    try:
+        database = _safe_file(args.workspace, "market.db")
+        # SQLite may create or update sidecars even on a read-only WAL connection.
+        with database.open("rb") as stream:
+            header = stream.read(20)
+        if header[18:20] != b"\x01\x01":
+            raise ValueError("session_brief_conflicts_requires_rollback_database")
+        db = sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)
+        try:
+            report = inspect_session_brief_conflicts(db, args.workspace, args.report_id)
+        finally:
+            db.close()
+        output = (render_session_brief_conflicts_markdown(report) if args.format == "markdown"
+                  else json.dumps(report, ensure_ascii=False))
+    except (OSError, ValueError, sqlite3.Error, RecursionError):
+        return _conflict_failure()
+    print(output)
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Evidence-first market intelligence; bounded source capture and recovery")
-    sub = parser.add_subparsers(dest="command", required=True)
+    arguments = sys.argv[1:] if argv is None else argv
+    conflict_command = next(iter(arguments), None) == "inspect-session-brief-conflicts"
+    sub = parser.add_subparsers(dest="command", required=True,
+                                parser_class=_ConflictArgumentParser if conflict_command else argparse.ArgumentParser)
     demo = sub.add_parser("demo", help="Generate a clearly synthetic offline example")
     demo.add_argument("--workspace", type=Path, default=Path("out/demo"))
     demo.add_argument("--fixture", type=Path)
@@ -208,6 +244,10 @@ def main(argv=None):
     sb_verify = sub.add_parser("verify-session-brief", help="Verify published dual-template session brief read-only")
     sb_verify.add_argument("--workspace", type=Path, default=Path("data/live"))
     sb_verify.add_argument("--report-id", required=True)
+    sb_conflicts = sub.add_parser("inspect-session-brief-conflicts", help="Audit verified brief conflicts read-only")
+    sb_conflicts.add_argument("--workspace", type=Path, default=Path("data/live"))
+    sb_conflicts.add_argument("--report-id", required=True)
+    sb_conflicts.add_argument("--format", choices=("json", "markdown"), default="json")
     sb_replay = sub.add_parser("replay-session-brief", help="Replay a verified dual-template session brief into a separate destination")
     sb_replay.add_argument("--workspace", type=Path, default=Path("data/live"))
     sb_replay.add_argument("--report-id", required=True)
@@ -378,6 +418,12 @@ def main(argv=None):
     ops_run.add_argument("--now", default=None)
     ops_run.add_argument("--lock-id", default=None)
     ops_run.add_argument("--no-recover-expired", action="store_true")
+    if conflict_command:
+        try:
+            args, extra = parser.parse_known_args(argv)
+        except ValueError:
+            return _conflict_failure()
+        return _conflict_failure() if extra else _inspect_conflicts_command(args)
     args = parser.parse_args(argv)
     try:
         if args.command == "ops-run-session-brief":
