@@ -14,6 +14,7 @@
    - `docs/external-gates-unlock-checklist-v0.1.md`
    - `docs/development-status-plan-20261129-batch49.md`
    - `docs/verification/batch-49-review.md`
+   - `docs/verification/nlp01-live-smoke-20261129.md`
    - `docs/ACTIVE_CONTEXT.md`
    - `collaboration/task-board.json`
    - `collaboration/codex/B49-EXTERNAL-GATE-TOOLING-task.md`

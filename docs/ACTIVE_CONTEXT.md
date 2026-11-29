@@ -7,7 +7,7 @@
 
 - **更新时间**：`2026-11-29`
 - **任务统计**：已完成 `10` / 进行中 `2` / 待开发 `13` / 已取消 `1`
-- **最新状态**：Batch49 external production gate readiness preflight & sanitized evidence tooling (B49-DESIGN + B49-EXTERNAL-GATE-TOOLING by Codex + QA-B49 independent adversarial QA) accepted on Round 1 with zero defects. Full ./scripts/dev.ps1 test: 836 run, 832 passed, 4 Windows symlink permission skips; 79/79 targeted checks passed. Ready for Codex GitHub main publication via collaboration/codex/PUBLISH-B49-task.md and operator live unlock execution per docs/external-gates-unlock-checklist-v0.1.md.
+- **最新状态**：Batch49 accepted (836 run, 832 passed, 4 Windows symlink skips; publish sheet collaboration/codex/PUBLISH-B49-task.md) and first real controlled DeepSeek --live smoke reconciled on 2026-11-29 (call_5ab2b38972464c39a265cce19dfa8313, 120 tokens, <0.01 CNY; docs/verification/nlp01-live-smoke-20261129.md).
 - **最新交接**：`docs/development-status-plan-20261129-batch49.md`
 - **闸门状态**：`G0`: passed_local | `G1`: partial | `G2`: partial | `G3`: not_accepted | `G4`: not_started | `G5`: not_started
 
@@ -21,7 +21,7 @@
 ### `NLP-01` 实现模型客户端、预算与缓存
 - 负责人：`model-report-agent` | 闸门：`G3` | 依赖：`ENG-03`
 - 可写路径：`src/market_intel/llm/`, `tests/llm/`, `config/llm.example.yaml`
-- 当前进展：DeepSeek10 CNY/day per UTC ledger. Candidate snapshots plus successful/failed response hash observations accepted offline. Real API/tokenizer/usage/invoice verification, account-wide bound, terminal settlement, trusted external high-water and production switching remain pending. Failed observations never release reservations. Batch31 added a bounded offline CLI for manual provider receipt claims, retaining unverified comparison semantics. Batch32 added local response ID hashing on stdin for independently preparing receipt claims.
+- 当前进展：DeepSeek 10 CNY/day per UTC ledger. Offline candidate snapshots, response hash observations, and receipt-claim tools accepted. On 2026-11-29 completed first controlled live DeepSeek smoke (call_5ab2b38972464c39a265cce19dfa8313, deepseek-flash, cache_hit=false, 115+5=120 tokens, 270 micro-CNY estimate, response_id_sha256 recorded) plus live 401 failure reservation check, reconciled against official DeepSeek console (1 request, 120 tokens, <0.01 CNY). Per-call signed invoice settlement, account-wide spend bound, trusted external high-water and production ledger switching remain pending.
 
 ## 3. 待开发任务队列
 
