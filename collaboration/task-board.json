@@ -1,7 +1,7 @@
 {
   "version": "3.0",
   "updated_at": "2026-11-29",
-  "status_note": "Batch48 read-only workspace health audit & QA-01 offline E2E fault matrix (B48-DESIGN + B48-WORKSPACE-HEALTH-AUDIT by Codex + QA-B48 2-round independent adversarial QA) accepted with zero remaining defects. Full ./scripts/dev.ps1 test: 808 run, 804 passed, 4 Windows symlink permission skips; 52/52 targeted checks passed. Ready for Codex GitHub main publication via collaboration/codex/PUBLISH-B48-task.md.",
+  "status_note": "Batch49 external production gate readiness preflight & sanitized evidence tooling (B49-DESIGN + B49-EXTERNAL-GATE-TOOLING by Codex + QA-B49 independent adversarial QA) accepted on Round 1 with zero defects. Full ./scripts/dev.ps1 test: 836 run, 832 passed, 4 Windows symlink permission skips; 79/79 targeted checks passed. Ready for Codex GitHub main publication via collaboration/codex/PUBLISH-B49-task.md and operator live unlock execution per docs/external-gates-unlock-checklist-v0.1.md.",
   "tasks": [
     {
       "id": "ENG-01",
@@ -3611,6 +3611,70 @@
       "evidence": [
         "tests/test_batch48_workspace_health_qa.py",
         "docs/verification/batch-48-review.md"
+      ]
+    }
+  ],
+  "batch49_work_packages": [
+    {
+      "id": "B49-DESIGN",
+      "owner": "antigravity_lead",
+      "depends_on": [
+        "QA-B48"
+      ],
+      "status": "done",
+      "write_paths": [
+        "docs/contracts/external-gate-readiness-v0.1.md",
+        "docs/external-gates-unlock-checklist-v0.1.md",
+        "collaboration/codex/B49-EXTERNAL-GATE-TOOLING-task.md",
+        "collaboration/task-board.json",
+        "docs/ACTIVE_CONTEXT.md"
+      ],
+      "acceptance": "Freeze external-gate-preflight/0.1 and external-gate-evidence/0.1 read-only zero-leakage contracts, operator unlock checklist for NLP-01/G3 and MKT-01/G4, and strict Codex implementation task sheet",
+      "evidence": [
+        "docs/contracts/external-gate-readiness-v0.1.md",
+        "docs/external-gates-unlock-checklist-v0.1.md",
+        "collaboration/codex/B49-EXTERNAL-GATE-TOOLING-task.md"
+      ]
+    },
+    {
+      "id": "B49-EXTERNAL-GATE-TOOLING",
+      "owner": "codex_dev",
+      "depends_on": [
+        "B49-DESIGN"
+      ],
+      "status": "done",
+      "write_paths": [
+        "src/market_intel/contracts/external_gates.py",
+        "src/market_intel/ops/external_gates.py",
+        "src/market_intel/cli.py",
+        "tests/test_external_gates.py",
+        "docs/development-status-plan-20261129-batch49.md",
+        "collaboration/task-board.json",
+        "docs/ACTIVE_CONTEXT.md"
+      ],
+      "acceptance": "Implement strictly read-only external-gate-preflight/0.1 & external-gate-evidence/0.1 validators, zero-secret NLP-01/G3 & MKT-01/G4 readiness preflight, sanitized evidence bundle assembler & Markdown renderer, CLI gate-readiness-preflight & assemble-gate-evidence, and comprehensive tests",
+      "evidence": [
+        "collaboration/codex/B49-EXTERNAL-GATE-TOOLING-task.md",
+        "docs/development-status-plan-20261129-batch49.md",
+        "tests/test_external_gates.py",
+        "docs/verification/batch-49-review.md"
+      ]
+    },
+    {
+      "id": "QA-B49",
+      "owner": "independent_qa",
+      "depends_on": [
+        "B49-EXTERNAL-GATE-TOOLING"
+      ],
+      "status": "done",
+      "write_paths": [
+        "tests/test_batch49_external_gates_qa.py",
+        "docs/verification/batch-49-review.md"
+      ],
+      "acceptance": "Independent adversarial QA review of Codex Batch49 implementation (strict cross-field validators, zero API key/path/OHLC leakage, WAL/read-only safety, NTFS junctions/UNC, CLI exit codes) and full offline regression verification",
+      "evidence": [
+        "tests/test_batch49_external_gates_qa.py",
+        "docs/verification/batch-49-review.md"
       ]
     }
   ]

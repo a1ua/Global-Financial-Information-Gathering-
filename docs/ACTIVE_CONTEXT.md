@@ -7,8 +7,8 @@
 
 - **更新时间**：`2026-11-29`
 - **任务统计**：已完成 `10` / 进行中 `2` / 待开发 `13` / 已取消 `1`
-- **最新状态**：Batch48 read-only workspace health audit & QA-01 offline E2E fault matrix (B48-DESIGN + B48-WORKSPACE-HEALTH-AUDIT by Codex + QA-B48 2-round independent adversarial QA) accepted with zero remaining defects. Full ./scripts/dev.ps1 test: 808 run, 804 passed, 4 Windows symlink permission skips; 52/52 targeted checks passed. Ready for Codex GitHub main publication via collaboration/codex/PUBLISH-B48-task.md.
-- **最新交接**：`docs/development-status-plan-20261129-batch48.md`
+- **最新状态**：Batch49 external production gate readiness preflight & sanitized evidence tooling (B49-DESIGN + B49-EXTERNAL-GATE-TOOLING by Codex + QA-B49 independent adversarial QA) accepted on Round 1 with zero defects. Full ./scripts/dev.ps1 test: 836 run, 832 passed, 4 Windows symlink permission skips; 79/79 targeted checks passed. Ready for Codex GitHub main publication via collaboration/codex/PUBLISH-B49-task.md and operator live unlock execution per docs/external-gates-unlock-checklist-v0.1.md.
+- **最新交接**：`docs/development-status-plan-20261129-batch49.md`
 - **闸门状态**：`G0`: passed_local | `G1`: partial | `G2`: partial | `G3`: not_accepted | `G4`: not_started | `G5`: not_started
 
 ## 2. 当前进行中任务（优先推进）
@@ -43,14 +43,14 @@
 | `WB-02` | WorkBuddy时间与收益黑盒复核 | `G4` | `REV-02` |
 | `WB-03` | WorkBuddy报告阅读与证据抽检 | `G3` | `RPT-02` |
 
-## 4. 最近批次收尾（`batch48_work_packages`）
+## 4. 最近批次收尾（`batch49_work_packages`）
 
-- `B48-DESIGN`（`done` / `antigravity_lead`）：`docs/contracts/ops-workspace-health-v0.1.md`, `docs/operations-runbook-offline-v0.1.md`, `collaboration/codex/B48-WORKSPACE-HEALTH-AUDIT-task.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
-- `B48-WORKSPACE-HEALTH-AUDIT`（`done` / `codex_dev`）：`src/market_intel/contracts/workspace_health.py`, `src/market_intel/ops/workspace_health.py`, `src/market_intel/cli.py`, `tests/test_workspace_health.py`, `tests/integration/__init__.py`, `tests/integration/test_offline_e2e_fault_matrix.py`, `docs/development-status-plan-20261129-batch48.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
-- `QA-B48`（`done` / `independent_qa`）：`tests/test_batch48_workspace_health_qa.py`, `docs/verification/batch-48-review.md`
+- `B49-DESIGN`（`done` / `antigravity_lead`）：`docs/contracts/external-gate-readiness-v0.1.md`, `docs/external-gates-unlock-checklist-v0.1.md`, `collaboration/codex/B49-EXTERNAL-GATE-TOOLING-task.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
+- `B49-EXTERNAL-GATE-TOOLING`（`done` / `codex_dev`）：`src/market_intel/contracts/external_gates.py`, `src/market_intel/ops/external_gates.py`, `src/market_intel/cli.py`, `tests/test_external_gates.py`, `docs/development-status-plan-20261129-batch49.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
+- `QA-B49`（`done` / `independent_qa`）：`tests/test_batch49_external_gates_qa.py`, `docs/verification/batch-49-review.md`
 
 ## 5. 新会话最小启动清单
 
-1. 必读：`AGENTS.md` + 本文件 `docs/ACTIVE_CONTEXT.md` + `docs/development-status-plan-20261129-batch48.md`
+1. 必读：`AGENTS.md` + 本文件 `docs/ACTIVE_CONTEXT.md` + `docs/development-status-plan-20261129-batch49.md`
 2. 按需读：本轮任务对应的 `docs/contracts/*.md` 与允许修改的 2~3 个源码/测试文件
 3. 刷新本文件：更新 `collaboration/task-board.json` 后运行 `./.venv/Scripts/python.exe scripts/build-active-context.py`

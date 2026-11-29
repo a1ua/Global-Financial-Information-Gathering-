@@ -1,4 +1,5 @@
 import argparse
+import getopt
 from hashlib import sha256
 from importlib.resources import files
 import json
@@ -50,6 +51,11 @@ from .ops.scheduler import (
 )
 from .ops.session_runner import run_guarded_session_brief
 from .ops.workspace_health import audit_workspace_health, render_workspace_health_markdown
+from .ops.external_gates import (
+    assemble_external_gate_evidence,
+    preflight_external_gates,
+    render_external_gate_evidence_markdown,
+)
 from .llm.batch import run_mock_candidates
 from .llm.client import _strict_loads
 from .ops.backup import _linked
@@ -235,9 +241,70 @@ def _workspace_audit_command(args):
     return {"healthy_offline_degraded": 0, "degraded_warnings": 2, "unhealthy": 3}[report["overall_status"]]
 
 
+def _external_gate_failure():
+    print(json.dumps({"status": "failed", "error_type": "ValueError", "reason": "external_gate_invalid"}),
+          file=sys.stderr)
+    return 1
+
+
+def _external_gate_command(command, argv):
+    options = {"workspace": None, "now": None, "market-exchange": None, "calendar-file": None,
+               "sample-file": None, "symbol": None, "start-date": None, "end-date": None}
+    if command == "gate-readiness-preflight":
+        options.update(workspace="data/live", **{"skip-nlp01": False, "check-key-env": False})
+    else:
+        options.update({"call-id": None, "receipt-claim": None, "sample-after-file": None, "format": "json"})
+    switches = {name for name, default in options.items() if default is False}
+    # argparse localizes help via gettext, which inspects the process environment even on valid calls.
+    try:
+        parsed, extra = getopt.getopt(list(argv), "h", ["help", *(
+            name if name in switches else name + "=" for name in options
+        )])
+    except getopt.GetoptError:
+        return _external_gate_failure()
+    if extra:
+        return _external_gate_failure()
+    if any(name in {"-h", "--help"} for name, _ in parsed):
+        usage = " ".join(f"[--{name}{'' if name in switches else ' VALUE'}]" for name in options)
+        print(f"usage: market-intel {command} {usage}")
+        return 0
+    for name, value in parsed:
+        name = name.removeprefix("--")
+        options[name] = True if name in switches else value
+    args = argparse.Namespace(**{name.replace("-", "_"): value for name, value in options.items()})
+    market = {"market_exchange": args.market_exchange, "calendar_file": args.calendar_file,
+              "sample_file": args.sample_file, "symbol": args.symbol,
+              "start_date": args.start_date, "end_date": args.end_date}
+    try:
+        if command == "gate-readiness-preflight":
+            report = preflight_external_gates(
+                args.workspace, now_utc=args.now, evaluate_nlp01=not args.skip_nlp01,
+                check_key_env=args.check_key_env, **market,
+            )
+            output = json.dumps(report, ensure_ascii=False)
+            code = 0 if report["overall_ready"] else 2
+        else:
+            if args.format not in {"json", "markdown"}:
+                return _external_gate_failure()
+            report = assemble_external_gate_evidence(
+                workspace=args.workspace, call_id=args.call_id, receipt_claim_file=args.receipt_claim,
+                sample_after_file=args.sample_after_file, now_utc=args.now, **market,
+            )
+            output = (render_external_gate_evidence_markdown(report) if args.format == "markdown"
+                      else json.dumps(report, ensure_ascii=False))
+            code = 0
+    except (OSError, ValueError, sqlite3.Error, RecursionError):
+        return _external_gate_failure()
+    print(output)
+    return code
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Evidence-first market intelligence; bounded source capture and recovery")
     arguments = sys.argv[1:] if argv is None else argv
+    command = next(iter(arguments), None)
+    if command in {"gate-readiness-preflight", "assemble-gate-evidence"}:
+        return _external_gate_command(command, arguments[1:])
+    parser = argparse.ArgumentParser(description="Evidence-first market intelligence; bounded source capture and recovery")
     conflict_command = next(iter(arguments), None) == "inspect-session-brief-conflicts"
     audit_command = next(iter(arguments), None) == "ops-workspace-audit"
     parser_class = argparse.ArgumentParser
@@ -444,6 +511,8 @@ def main(argv=None):
     ops_audit.add_argument("--pre-market-local", default="08:30")
     ops_audit.add_argument("--post-market-local", default="16:30")
     ops_audit.add_argument("--format", choices=("json", "markdown"), default="json")
+    sub.add_parser("gate-readiness-preflight", help="Check local external-gate prerequisites read-only")
+    sub.add_parser("assemble-gate-evidence", help="Assemble sanitized local gate evidence read-only")
     ops_tpl = sub.add_parser("ops-render-task-template", help="Render dry-run Windows Task Scheduler XML template; never installs")
     ops_tpl.add_argument("--job", choices=("pre_market", "post_market"), required=True)
     ops_tpl.add_argument("--task-name", required=True)
