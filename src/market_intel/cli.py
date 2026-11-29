@@ -5,6 +5,7 @@ from importlib.resources import files
 import json
 import os
 from pathlib import Path
+import re
 import sqlite3
 import sys
 from uuid import uuid4
@@ -33,6 +34,8 @@ from .pipeline.process.cluster import (
     evaluate_synthetic_event_clusters,
     plan_synthetic_event_clusters,
 )
+from .pipeline.process.evidence import render_extraction_run_markdown, verify_extraction_run_file
+from .pipeline.process.extract import run_extraction_candidates
 from .pipeline.evidence_candidates import plan_evidence_candidates
 from .pipeline.market_sample_audit import audit_sse_index_sample, audit_szse_index_sample, compare_index_samples
 from .ops.candidate_snapshot import (freeze_candidate_snapshot, verify_candidate_snapshot_file,
@@ -299,11 +302,75 @@ def _external_gate_command(command, argv):
     return code
 
 
+def _extraction_command(command, argv):
+    verify = command == "verify-extraction-run"
+    invalid = "extraction_verification_invalid" if verify else "extraction_run_invalid"
+    known_model_errors = {
+        "explicit_live_flag_required", "isolated_ledger_not_live", "deepseek_key_not_configured",
+        "deepseek_invalid_key", "extraction_mock_transport_required", "deepseek_transport_required",
+    }
+    try:
+        options = ({"replay": None, "input": None} if verify else {
+            "replay": None, "workspace": None, "mode": "mock", "max-items": "5", "output": None,
+            "format": "json", "live": False, "allow-synthetic-live": False,
+        })
+        switches = {name for name, value in options.items() if value is False}
+        parsed, extra = getopt.getopt(list(argv), "h", ["help", *(
+            name if name in switches else name + "=" for name in options
+        )])
+        if extra:
+            raise ValueError
+        if any(name in {"-h", "--help"} for name, _ in parsed):
+            usage = " ".join(f"[--{name}{'' if name in switches else ' VALUE'}]" for name in options)
+            print(f"usage: market-intel {command} {usage}")
+            return 0
+        for flag, value in parsed:
+            name = flag.removeprefix("--")
+            options[name] = True if name in switches else value
+        if options["replay"] is None:
+            raise ValueError
+        if verify:
+            if options["input"] is None:
+                raise ValueError
+            report = verify_extraction_run_file(options["replay"], options["input"])
+            output = json.dumps(report, ensure_ascii=False)
+            code = 0
+        else:
+            mode, workspace = options["mode"], options["workspace"]
+            if mode not in {"mock", "live"} or options["format"] not in {"json", "markdown"}:
+                raise ValueError
+            if re.fullmatch(r"[0-9]+", options["max-items"]) is None:
+                raise ValueError
+            if workspace is None:
+                workspace = "data/live" if mode == "live" else "out/extraction-mock"
+            report = run_extraction_candidates(
+                options["replay"], workspace, mode=mode, allow_live=options["live"],
+                allow_synthetic_live=options["allow-synthetic-live"], max_items=int(options["max-items"]),
+                output_path=options["output"],
+            )
+            output = (render_extraction_run_markdown(report) if options["format"] == "markdown"
+                      else json.dumps(report, ensure_ascii=False))
+            code = 2 if report["status"] == "stopped" else 0
+    except (getopt.GetoptError, OSError, ValueError, sqlite3.Error, RecursionError) as error:
+        reason, error_type = invalid, "ValueError"
+        if not verify and len(error.args) == 1 and type(error.args[0]) is str:
+            if isinstance(error, ModelError) and error.args[0] in known_model_errors:
+                reason, error_type = error.args[0], "ModelError"
+            elif error.args[0] == "synthetic_replay_requires_explicit_live_opt_in":
+                reason = error.args[0]
+        print(json.dumps({"status": "failed", "error_type": error_type, "reason": reason}), file=sys.stderr)
+        return 1
+    print(output)
+    return code
+
+
 def main(argv=None):
     arguments = sys.argv[1:] if argv is None else argv
     command = next(iter(arguments), None)
     if command in {"gate-readiness-preflight", "assemble-gate-evidence"}:
         return _external_gate_command(command, arguments[1:])
+    if command in {"run-extraction-candidates", "verify-extraction-run"}:
+        return _extraction_command(command, arguments[1:])
     parser = argparse.ArgumentParser(description="Evidence-first market intelligence; bounded source capture and recovery")
     conflict_command = next(iter(arguments), None) == "inspect-session-brief-conflicts"
     audit_command = next(iter(arguments), None) == "ops-workspace-audit"
@@ -513,6 +580,8 @@ def main(argv=None):
     ops_audit.add_argument("--format", choices=("json", "markdown"), default="json")
     sub.add_parser("gate-readiness-preflight", help="Check local external-gate prerequisites read-only")
     sub.add_parser("assemble-gate-evidence", help="Assemble sanitized local gate evidence read-only")
+    sub.add_parser("run-extraction-candidates", help="Run bounded extraction over frozen candidates")
+    sub.add_parser("verify-extraction-run", help="Verify extraction output against frozen candidates read-only")
     ops_tpl = sub.add_parser("ops-render-task-template", help="Render dry-run Windows Task Scheduler XML template; never installs")
     ops_tpl.add_argument("--job", choices=("pre_market", "post_market"), required=True)
     ops_tpl.add_argument("--task-name", required=True)

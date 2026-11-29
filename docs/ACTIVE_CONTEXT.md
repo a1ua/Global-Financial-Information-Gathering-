@@ -6,9 +6,9 @@
 ## 1. 基线快照
 
 - **更新时间**：`2026-11-29`
-- **任务统计**：已完成 `10` / 进行中 `2` / 待开发 `13` / 已取消 `1`
-- **最新状态**：Batch49 accepted (836 run, 832 passed, 4 Windows symlink skips; publish sheet collaboration/codex/PUBLISH-B49-task.md) and first real controlled DeepSeek --live smoke reconciled on 2026-11-29 (call_5ab2b38972464c39a265cce19dfa8313, 120 tokens, <0.01 CNY; docs/verification/nlp01-live-smoke-20261129.md).
-- **最新交接**：`docs/development-status-plan-20261129-batch49.md`
+- **任务统计**：已完成 `10` / 进行中 `3` / 待开发 `12` / 已取消 `1`
+- **最新状态**：Batch50 accepted after QA-B50 Round-2 PASS (874 run, 870 passed, 4 Windows symlink skips, 0 failed; NLP-02 extraction runner & evidence binding landed and advanced to in_progress; publish sheet collaboration/codex/PUBLISH-B50-task.md). Ready to push Batch50 and run controlled live extraction or advance next batch.
+- **最新交接**：`docs/development-status-plan-20261129-batch50.md`
 - **闸门状态**：`G0`: passed_local | `G1`: partial | `G2`: partial | `G3`: not_accepted | `G4`: not_started | `G5`: not_started
 
 ## 2. 当前进行中任务（优先推进）
@@ -23,6 +23,11 @@
 - 可写路径：`src/market_intel/llm/`, `tests/llm/`, `config/llm.example.yaml`
 - 当前进展：DeepSeek 10 CNY/day per UTC ledger. Offline candidate snapshots, response hash observations, and receipt-claim tools accepted. On 2026-11-29 completed first controlled live DeepSeek smoke (call_5ab2b38972464c39a265cce19dfa8313, deepseek-flash, cache_hit=false, 115+5=120 tokens, 270 micro-CNY estimate, response_id_sha256 recorded) plus live 401 failure reservation check, reconciled against official DeepSeek console (1 request, 120 tokens, <0.01 CNY). Per-call signed invoice settlement, account-wide spend bound, trusted external high-water and production ledger switching remain pending.
 
+### `NLP-02` 实现抽取分类与证据绑定
+- 负责人：`model-report-agent` | 闸门：`G3` | 依赖：`NLP-01`, `SRC-03`
+- 可写路径：`src/market_intel/pipeline/process/extract.py`, `src/market_intel/pipeline/process/evidence.py`, `tests/process/`, `tests/evaluation/`
+- 当前进展：Batch34-39 accepted synthetic extraction validation and CLI evaluation with provenance/diagnostics. Batch50 accepted after QA-B50 Round-2 PASS (874 run, 870 passed, 4 Windows symlink skips, 0 failed): implemented frozen nlp02-extraction-runner-v0.1 contracts (extraction-proposal/0.1, extraction-run-result/0.1, extraction-run-verification/0.1), deterministic Unicode code-point quote & entity binding with 10 quarantine codes, metadata_only non-fabrication, default offline mock + explicit --live DeepSeek runner reusing the 10 CNY UTC ledger, sanitized Markdown renderer, and read-only verify-extraction-run CLI. Semantic extraction accuracy, manual content support review (content_support_reviewed=false), independent labeled dev/val evaluation, and controlled live extraction on real candidates remain pending.
+
 ## 3. 待开发任务队列
 
 **等待前置依赖**：
@@ -30,7 +35,6 @@
 | 任务 | 标题 | 闸门 | 未满足依赖 |
 | :--- | :--- | :--- | :--- |
 | `MKT-02` | 实现行情与日历的版本化同步 | `G4` | `MKT-01` |
-| `NLP-02` | 实现抽取分类与证据绑定 | `G3` | `NLP-01` |
 | `NLP-03` | 实现规则聚类、歧义裁决与冲突保留 | `G4` | `NLP-02` |
 | `RPT-01` | 实现报告截点与引用检查 | `G3` | `NLP-02` |
 | `RPT-02` | 实现双模板、降级与原子归档 | `G3` | `RPT-01` |
@@ -43,14 +47,14 @@
 | `WB-02` | WorkBuddy时间与收益黑盒复核 | `G4` | `REV-02` |
 | `WB-03` | WorkBuddy报告阅读与证据抽检 | `G3` | `RPT-02` |
 
-## 4. 最近批次收尾（`batch49_work_packages`）
+## 4. 最近批次收尾（`batch50_work_packages`）
 
-- `B49-DESIGN`（`done` / `antigravity_lead`）：`docs/contracts/external-gate-readiness-v0.1.md`, `docs/external-gates-unlock-checklist-v0.1.md`, `collaboration/codex/B49-EXTERNAL-GATE-TOOLING-task.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
-- `B49-EXTERNAL-GATE-TOOLING`（`done` / `codex_dev`）：`src/market_intel/contracts/external_gates.py`, `src/market_intel/ops/external_gates.py`, `src/market_intel/cli.py`, `tests/test_external_gates.py`, `docs/development-status-plan-20261129-batch49.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
-- `QA-B49`（`done` / `independent_qa`）：`tests/test_batch49_external_gates_qa.py`, `docs/verification/batch-49-review.md`
+- `B50-DESIGN`（`done` / `antigravity_lead`）：`docs/contracts/nlp02-extraction-runner-v0.1.md`, `collaboration/codex/B50-NLP02-EXTRACTION-RUNNER-task.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
+- `B50-NLP02-EXTRACTION-RUNNER`（`done` / `codex_dev`）：`src/market_intel/contracts/extraction_runner.py`, `src/market_intel/pipeline/process/evidence.py`, `src/market_intel/pipeline/process/extract.py`, `src/market_intel/cli.py`, `tests/test_extraction_runner.py`, `docs/development-status-plan-20261129-batch50.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
+- `QA-B50`（`done` / `independent_qa`）：`tests/test_batch50_extraction_runner_qa.py`, `docs/verification/batch-50-review.md`
 
 ## 5. 新会话最小启动清单
 
-1. 必读：`AGENTS.md` + 本文件 `docs/ACTIVE_CONTEXT.md` + `docs/development-status-plan-20261129-batch49.md`
+1. 必读：`AGENTS.md` + 本文件 `docs/ACTIVE_CONTEXT.md` + `docs/development-status-plan-20261129-batch50.md`
 2. 按需读：本轮任务对应的 `docs/contracts/*.md` 与允许修改的 2~3 个源码/测试文件
 3. 刷新本文件：更新 `collaboration/task-board.json` 后运行 `./.venv/Scripts/python.exe scripts/build-active-context.py`

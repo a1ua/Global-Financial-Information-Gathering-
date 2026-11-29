@@ -1,7 +1,7 @@
 {
   "version": "3.0",
   "updated_at": "2026-11-29",
-  "status_note": "Batch49 accepted (836 run, 832 passed, 4 Windows symlink skips; publish sheet collaboration/codex/PUBLISH-B49-task.md) and first real controlled DeepSeek --live smoke reconciled on 2026-11-29 (call_5ab2b38972464c39a265cce19dfa8313, 120 tokens, <0.01 CNY; docs/verification/nlp01-live-smoke-20261129.md).",
+  "status_note": "Batch50 accepted after QA-B50 Round-2 PASS (874 run, 870 passed, 4 Windows symlink skips, 0 failed; NLP-02 extraction runner & evidence binding landed and advanced to in_progress; publish sheet collaboration/codex/PUBLISH-B50-task.md). Ready to push Batch50 and run controlled live extraction or advance next batch.",
   "tasks": [
     {
       "id": "ENG-01",
@@ -366,7 +366,7 @@
         "tests/process/",
         "tests/evaluation/"
       ],
-      "status": "planned",
+      "status": "in_progress",
       "estimate_hours": [
         5,
         8
@@ -377,14 +377,17 @@
         "每个事实绑定有效证据片段",
         "验证集独立，来源正文指令不能改变系统行为"
       ],
-      "progress_note": "Batch34 accepted a pure synthetic prototype for validating one classification proposal and exact source span by UTC cutoff. Production extraction and evaluation remain planned. Batch35 added offline scoring against supplied labels, keeping invalid and missing proposals in the total. Batch36 exposed the synthetic evaluator through a bounded offline JSON CLI. Batch37 added a reproducible four-case synthetic CLI example with one outcome in each count bucket. Batch38 added opt-in input SHA-256 and UTC cutoff provenance to the synthetic CLI report. Batch39 added opt-in positional diagnostics for incorrect, invalid and missing evaluation proposals.",
+      "progress_note": "Batch34-39 accepted synthetic extraction validation and CLI evaluation with provenance/diagnostics. Batch50 accepted after QA-B50 Round-2 PASS (874 run, 870 passed, 4 Windows symlink skips, 0 failed): implemented frozen nlp02-extraction-runner-v0.1 contracts (extraction-proposal/0.1, extraction-run-result/0.1, extraction-run-verification/0.1), deterministic Unicode code-point quote & entity binding with 10 quarantine codes, metadata_only non-fabrication, default offline mock + explicit --live DeepSeek runner reusing the 10 CNY UTC ledger, sanitized Markdown renderer, and read-only verify-extraction-run CLI. Semantic extraction accuracy, manual content support review (content_support_reviewed=false), independent labeled dev/val evaluation, and controlled live extraction on real candidates remain pending.",
       "evidence": [
         "docs/development-status-plan-20261122-batch34.md",
         "docs/development-status-plan-20261122-batch35.md",
         "docs/development-status-plan-20261122-batch36.md",
         "docs/development-status-plan-20261122-batch37.md",
         "docs/development-status-plan-20261122-batch38.md",
-        "docs/development-status-plan-20261122-batch39.md"
+        "docs/development-status-plan-20261122-batch39.md",
+        "docs/contracts/nlp02-extraction-runner-v0.1.md",
+        "docs/development-status-plan-20261129-batch50.md",
+        "docs/verification/batch-50-review.md"
       ]
     },
     {
@@ -3676,6 +3679,70 @@
       "evidence": [
         "tests/test_batch49_external_gates_qa.py",
         "docs/verification/batch-49-review.md"
+      ]
+    }
+  ],
+  "batch50_work_packages": [
+    {
+      "id": "B50-DESIGN",
+      "owner": "antigravity_lead",
+      "depends_on": [
+        "QA-B49"
+      ],
+      "status": "done",
+      "write_paths": [
+        "docs/contracts/nlp02-extraction-runner-v0.1.md",
+        "collaboration/codex/B50-NLP02-EXTRACTION-RUNNER-task.md",
+        "collaboration/task-board.json",
+        "docs/ACTIVE_CONTEXT.md"
+      ],
+      "acceptance": "Freeze nlp02-extraction-runner-v0.1 contract (extraction-proposal/0.1, extraction-run-result/0.1, extraction-run-verification/0.1, deterministic Unicode code-point binding, 10 quarantine codes, metadata_only non-fabrication, default offline mock + explicit --live guards) and strict Codex implementation task sheet",
+      "evidence": [
+        "docs/contracts/nlp02-extraction-runner-v0.1.md",
+        "collaboration/codex/B50-NLP02-EXTRACTION-RUNNER-task.md"
+      ]
+    },
+    {
+      "id": "B50-NLP02-EXTRACTION-RUNNER",
+      "owner": "codex_dev",
+      "depends_on": [
+        "B50-DESIGN"
+      ],
+      "status": "done",
+      "write_paths": [
+        "src/market_intel/contracts/extraction_runner.py",
+        "src/market_intel/pipeline/process/evidence.py",
+        "src/market_intel/pipeline/process/extract.py",
+        "src/market_intel/cli.py",
+        "tests/test_extraction_runner.py",
+        "docs/development-status-plan-20261129-batch50.md",
+        "collaboration/task-board.json",
+        "docs/ACTIVE_CONTEXT.md"
+      ],
+      "acceptance": "Implement pure extraction_runner contract validators, deterministic Unicode code-point quote & entity binder, bounded offline-mock + explicit opt-in --live extraction runner on verified evidence-candidate-replay/0.1 inputs, read-only verify-extraction-run verifier, sanitized Markdown renderer, getopt CLI commands, and comprehensive offline tests (zero real network calls in tests)",
+      "evidence": [
+        "collaboration/codex/B50-NLP02-EXTRACTION-RUNNER-task.md",
+        "collaboration/codex/B50-FIX-task.md",
+        "docs/development-status-plan-20261129-batch50.md",
+        "tests/test_extraction_runner.py",
+        "docs/verification/batch-50-review.md"
+      ]
+    },
+    {
+      "id": "QA-B50",
+      "owner": "independent_qa",
+      "depends_on": [
+        "B50-NLP02-EXTRACTION-RUNNER"
+      ],
+      "status": "done",
+      "write_paths": [
+        "tests/test_batch50_extraction_runner_qa.py",
+        "docs/verification/batch-50-review.md"
+      ],
+      "acceptance": "Independent adversarial QA review of Codex Batch50 implementation (bidirectional contract invariants, 10 quarantine codes, prompt-injection & metadata_only defenses, Unicode code-point slicing, mock zero-env/zero-network, --live guards & canary secret zero-leak, read-only replay/verify tamper detection, Markdown/HTML injection) and full offline regression verification",
+      "evidence": [
+        "tests/test_batch50_extraction_runner_qa.py",
+        "docs/verification/batch-50-review.md"
       ]
     }
   ]
