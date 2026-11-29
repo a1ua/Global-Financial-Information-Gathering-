@@ -5,10 +5,10 @@
 
 ## 1. 基线快照
 
-- **更新时间**：`2026-11-27`
+- **更新时间**：`2026-11-29`
 - **任务统计**：已完成 `10` / 进行中 `2` / 待开发 `13` / 已取消 `1`
-- **最新状态**：Batch47 accepted (773 run, 769 passed, 4 Windows symlink skips; publish sheet collaboration/codex/PUBLISH-B47-task.md).
-- **最新交接**：`docs/development-status-plan-20261127-batch47.md`
+- **最新状态**：Batch48 read-only workspace health audit & QA-01 offline E2E fault matrix (B48-DESIGN + B48-WORKSPACE-HEALTH-AUDIT by Codex + QA-B48 2-round independent adversarial QA) accepted with zero remaining defects. Full ./scripts/dev.ps1 test: 808 run, 804 passed, 4 Windows symlink permission skips; 52/52 targeted checks passed. Ready for Codex GitHub main publication via collaboration/codex/PUBLISH-B48-task.md.
+- **最新交接**：`docs/development-status-plan-20261129-batch48.md`
 - **闸门状态**：`G0`: passed_local | `G1`: partial | `G2`: partial | `G3`: not_accepted | `G4`: not_started | `G5`: not_started
 
 ## 2. 当前进行中任务（优先推进）
@@ -43,14 +43,14 @@
 | `WB-02` | WorkBuddy时间与收益黑盒复核 | `G4` | `REV-02` |
 | `WB-03` | WorkBuddy报告阅读与证据抽检 | `G3` | `RPT-02` |
 
-## 4. 最近批次收尾（`batch47_work_packages`）
+## 4. 最近批次收尾（`batch48_work_packages`）
 
-- `B47-DESIGN`（`done` / `antigravity_lead`）：`docs/contracts/session-brief-conflicts-v0.1.md`, `collaboration/codex/B47-SESSION-CONFLICT-VIEW-task.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
-- `B47-SESSION-CONFLICT-VIEW`（`done` / `codex_dev`）：`src/market_intel/contracts/session_brief_conflicts.py`, `src/market_intel/report/conflicts.py`, `src/market_intel/cli.py`, `tests/test_session_brief_conflicts.py`, `docs/development-status-plan-20261127-batch47.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
-- `QA-B47`（`done` / `independent_qa`）：`tests/test_batch47_session_brief_conflicts_qa.py`, `docs/verification/batch-47-review.md`
+- `B48-DESIGN`（`done` / `antigravity_lead`）：`docs/contracts/ops-workspace-health-v0.1.md`, `docs/operations-runbook-offline-v0.1.md`, `collaboration/codex/B48-WORKSPACE-HEALTH-AUDIT-task.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
+- `B48-WORKSPACE-HEALTH-AUDIT`（`done` / `codex_dev`）：`src/market_intel/contracts/workspace_health.py`, `src/market_intel/ops/workspace_health.py`, `src/market_intel/cli.py`, `tests/test_workspace_health.py`, `tests/integration/__init__.py`, `tests/integration/test_offline_e2e_fault_matrix.py`, `docs/development-status-plan-20261129-batch48.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
+- `QA-B48`（`done` / `independent_qa`）：`tests/test_batch48_workspace_health_qa.py`, `docs/verification/batch-48-review.md`
 
 ## 5. 新会话最小启动清单
 
-1. 必读：`AGENTS.md` + 本文件 `docs/ACTIVE_CONTEXT.md` + `docs/development-status-plan-20261127-batch47.md`
+1. 必读：`AGENTS.md` + 本文件 `docs/ACTIVE_CONTEXT.md` + `docs/development-status-plan-20261129-batch48.md`
 2. 按需读：本轮任务对应的 `docs/contracts/*.md` 与允许修改的 2~3 个源码/测试文件
 3. 刷新本文件：更新 `collaboration/task-board.json` 后运行 `./.venv/Scripts/python.exe scripts/build-active-context.py`

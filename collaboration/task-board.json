@@ -1,7 +1,7 @@
 {
   "version": "3.0",
-  "updated_at": "2026-11-27",
-  "status_note": "Batch47 accepted (773 run, 769 passed, 4 Windows symlink skips; publish sheet collaboration/codex/PUBLISH-B47-task.md).",
+  "updated_at": "2026-11-29",
+  "status_note": "Batch48 read-only workspace health audit & QA-01 offline E2E fault matrix (B48-DESIGN + B48-WORKSPACE-HEALTH-AUDIT by Codex + QA-B48 2-round independent adversarial QA) accepted with zero remaining defects. Full ./scripts/dev.ps1 test: 808 run, 804 passed, 4 Windows symlink permission skips; 52/52 targeted checks passed. Ready for Codex GitHub main publication via collaboration/codex/PUBLISH-B48-task.md.",
   "tasks": [
     {
       "id": "ENG-01",
@@ -3544,6 +3544,73 @@
       "evidence": [
         "tests/test_batch47_session_brief_conflicts_qa.py",
         "docs/verification/batch-47-review.md"
+      ]
+    }
+  ],
+  "batch48_work_packages": [
+    {
+      "id": "B48-DESIGN",
+      "owner": "antigravity_lead",
+      "depends_on": [
+        "QA-B47"
+      ],
+      "status": "done",
+      "write_paths": [
+        "docs/contracts/ops-workspace-health-v0.1.md",
+        "docs/operations-runbook-offline-v0.1.md",
+        "collaboration/codex/B48-WORKSPACE-HEALTH-AUDIT-task.md",
+        "collaboration/task-board.json",
+        "docs/ACTIVE_CONTEXT.md"
+      ],
+      "acceptance": "Freeze ops-workspace-health/0.1 read-only unified workspace audit contract, offline operations runbook draft, and strict Codex implementation task sheet including QA-01 offline E2E fault matrix",
+      "evidence": [
+        "docs/contracts/ops-workspace-health-v0.1.md",
+        "docs/operations-runbook-offline-v0.1.md",
+        "collaboration/codex/B48-WORKSPACE-HEALTH-AUDIT-task.md"
+      ]
+    },
+    {
+      "id": "B48-WORKSPACE-HEALTH-AUDIT",
+      "owner": "codex_dev",
+      "depends_on": [
+        "B48-DESIGN"
+      ],
+      "status": "done",
+      "write_paths": [
+        "src/market_intel/contracts/workspace_health.py",
+        "src/market_intel/ops/workspace_health.py",
+        "src/market_intel/cli.py",
+        "tests/test_workspace_health.py",
+        "tests/integration/__init__.py",
+        "tests/integration/test_offline_e2e_fault_matrix.py",
+        "docs/development-status-plan-20261129-batch48.md",
+        "collaboration/task-board.json",
+        "docs/ACTIVE_CONTEXT.md"
+      ],
+      "acceptance": "Implement strictly read-only ops-workspace-health/0.1 validator, fault-isolated multi-component auditor, deterministic Markdown renderer, CLI ops-workspace-audit (exit codes 0/2/3/1), unit tests, and QA-01 offline E2E fault & time-boundary regression matrix",
+      "evidence": [
+        "collaboration/codex/B48-WORKSPACE-HEALTH-AUDIT-task.md",
+        "docs/development-status-plan-20261129-batch48.md",
+        "tests/test_workspace_health.py",
+        "tests/integration/test_offline_e2e_fault_matrix.py",
+        "docs/verification/batch-48-review.md"
+      ]
+    },
+    {
+      "id": "QA-B48",
+      "owner": "independent_qa",
+      "depends_on": [
+        "B48-WORKSPACE-HEALTH-AUDIT"
+      ],
+      "status": "done",
+      "write_paths": [
+        "tests/test_batch48_workspace_health_qa.py",
+        "docs/verification/batch-48-review.md"
+      ],
+      "acceptance": "Independent adversarial QA review of Codex Batch48 implementation (read-only guarantee, WAL/hot-journal safety, zero path/text/secret leakage, fault isolation, exit codes, NTFS junctions/UNC, E2E fault matrix) and full offline regression verification",
+      "evidence": [
+        "tests/test_batch48_workspace_health_qa.py",
+        "docs/verification/batch-48-review.md"
       ]
     }
   ]

@@ -49,6 +49,7 @@ from .ops.scheduler import (
     render_windows_task_template,
 )
 from .ops.session_runner import run_guarded_session_brief
+from .ops.workspace_health import audit_workspace_health, render_workspace_health_markdown
 from .llm.batch import run_mock_candidates
 from .llm.client import _strict_loads
 from .ops.backup import _linked
@@ -200,12 +201,51 @@ def _inspect_conflicts_command(args):
     return 0
 
 
+class _WorkspaceAuditArgumentParser(argparse.ArgumentParser):
+    def error(self, _message):
+        raise ValueError("workspace_health_invalid") from None
+
+
+def _workspace_audit_failure():
+    print(json.dumps({"status": "failed", "error_type": "ValueError",
+                      "reason": "workspace_health_invalid"}), file=sys.stderr)
+    return 1
+
+
+def _workspace_audit_command(args):
+    try:
+        scheduled = None
+        if args.calendar_file is not None:
+            raw = _read_local_sample_file(args.calendar_file, limit=262_144, role="workspace_audit_calendar")
+            scheduled = _strict_loads(raw.decode("utf-8"))
+            if type(scheduled) is not dict:
+                raise ValueError("workspace_health_invalid_calendar")
+        elif args.session_dates is not None:
+            scheduled = [part.strip() for part in args.session_dates.split(",")]
+        report = audit_workspace_health(
+            args.workspace, now_utc=args.now, scheduled_dates=scheduled,
+            display_timezone=args.display_timezone, pre_market_local=args.pre_market_local,
+            post_market_local=args.post_market_local,
+        )
+        output = (render_workspace_health_markdown(report) if args.format == "markdown"
+                  else json.dumps(report, ensure_ascii=False))
+    except (OSError, ValueError, RecursionError):
+        return _workspace_audit_failure()
+    print(output)
+    return {"healthy_offline_degraded": 0, "degraded_warnings": 2, "unhealthy": 3}[report["overall_status"]]
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Evidence-first market intelligence; bounded source capture and recovery")
     arguments = sys.argv[1:] if argv is None else argv
     conflict_command = next(iter(arguments), None) == "inspect-session-brief-conflicts"
-    sub = parser.add_subparsers(dest="command", required=True,
-                                parser_class=_ConflictArgumentParser if conflict_command else argparse.ArgumentParser)
+    audit_command = next(iter(arguments), None) == "ops-workspace-audit"
+    parser_class = argparse.ArgumentParser
+    if conflict_command:
+        parser_class = _ConflictArgumentParser
+    elif audit_command:
+        parser_class = _WorkspaceAuditArgumentParser
+    sub = parser.add_subparsers(dest="command", required=True, parser_class=parser_class)
     demo = sub.add_parser("demo", help="Generate a clearly synthetic offline example")
     demo.add_argument("--workspace", type=Path, default=Path("out/demo"))
     demo.add_argument("--fixture", type=Path)
@@ -394,6 +434,16 @@ def main(argv=None):
     ops_plan.add_argument("--display-timezone", default="Asia/Shanghai")
     ops_plan.add_argument("--pre-market-local", default="08:30")
     ops_plan.add_argument("--post-market-local", default="16:30")
+    ops_audit = sub.add_parser("ops-workspace-audit", help="Audit local workspace integrity read-only")
+    ops_audit.add_argument("--workspace", type=Path, default=Path("data/live"))
+    ops_audit.add_argument("--now", default=None)
+    ops_audit_schedule = ops_audit.add_mutually_exclusive_group()
+    ops_audit_schedule.add_argument("--session-dates", help="Comma-separated YYYY-MM-DD dates")
+    ops_audit_schedule.add_argument("--calendar-file", type=Path, help="JSON scheduled-session-snapshot/0.1 file")
+    ops_audit.add_argument("--display-timezone", default="Asia/Shanghai")
+    ops_audit.add_argument("--pre-market-local", default="08:30")
+    ops_audit.add_argument("--post-market-local", default="16:30")
+    ops_audit.add_argument("--format", choices=("json", "markdown"), default="json")
     ops_tpl = sub.add_parser("ops-render-task-template", help="Render dry-run Windows Task Scheduler XML template; never installs")
     ops_tpl.add_argument("--job", choices=("pre_market", "post_market"), required=True)
     ops_tpl.add_argument("--task-name", required=True)
@@ -418,6 +468,12 @@ def main(argv=None):
     ops_run.add_argument("--now", default=None)
     ops_run.add_argument("--lock-id", default=None)
     ops_run.add_argument("--no-recover-expired", action="store_true")
+    if audit_command:
+        try:
+            args, extra = parser.parse_known_args(argv)
+        except ValueError:
+            return _workspace_audit_failure()
+        return _workspace_audit_failure() if extra else _workspace_audit_command(args)
     if conflict_command:
         try:
             args, extra = parser.parse_known_args(argv)
