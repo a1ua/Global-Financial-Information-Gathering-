@@ -1,7 +1,7 @@
 {
   "version": "3.0",
   "updated_at": "2026-11-30",
-  "status_note": "Batch52 accepted after QA-B52 Round-2 PASS (927 run, 923 passed, 4 Windows symlink skips, 0 failed; RPT-01 strict cutoff selection & fail-closed citation gate landed and advanced to in_progress; publish sheet collaboration/codex/PUBLISH-B52-task.md). Ready to push Batch52 and advance next batch.",
+  "status_note": "Batch53 accepted after QA-B53 Round-1 PASS with 0 blocking defects (949 run, 945 passed, 4 Windows symlink skips, 0 failed; RPT-02 dual-template render, degradation & atomic archive landed and advanced to in_progress; publish sheet collaboration/codex/PUBLISH-B53-task.md). Ready to push Batch53 and advance next batch.",
   "tasks": [
     {
       "id": "ENG-01",
@@ -468,7 +468,7 @@
         "tests/report/test_render.py",
         "docs/report-samples/"
       ],
-      "status": "planned",
+      "status": "in_progress",
       "estimate_hours": [
         3,
         5
@@ -478,6 +478,12 @@
         "HTML与Markdown包含截点、行情时点、run_id与状态",
         "模型或行情缺失时生成明确降级版",
         "发布失败不覆盖旧版，补版有独立版本"
+      ],
+      "progress_note": "Batch53 accepted after QA-B53 Round-1 PASS with 0 blocking defects (949 run, 945 passed, 4 Windows symlink skips, 0 failed): implemented frozen rpt02-dual-render-archive-v0.1 contracts (dual-report-manifest/0.1, dual-report-verification/0.1), pure sanitized HTML & Markdown template renderers (report/templates/), RPT-01 citation-gate-guarded atomic publisher (zero archive writes on citation failure, honest 10-code degradation vs published derivation, non-overwriting atomic staging & independent supplement revisions), read-only deterministic re-render parity verifier, and zero-env CLIs publish-dual-report & verify-dual-report. Live-source end-to-end G3 release and human review remain pending.",
+      "evidence": [
+        "docs/contracts/rpt02-dual-render-archive-v0.1.md",
+        "docs/development-status-plan-20261130-batch53.md",
+        "docs/verification/batch-53-review.md"
       ]
     },
     {
@@ -3883,6 +3889,71 @@
       "evidence": [
         "tests/test_batch52_rpt01_qa.py",
         "docs/verification/batch-52-review.md"
+      ]
+    }
+  ],
+  "batch53_work_packages": [
+    {
+      "id": "B53-DESIGN",
+      "owner": "antigravity_lead",
+      "depends_on": [
+        "QA-B52"
+      ],
+      "status": "done",
+      "write_paths": [
+        "docs/contracts/rpt02-dual-render-archive-v0.1.md",
+        "collaboration/codex/B53-RPT02-DUAL-RENDER-ARCHIVE-task.md",
+        "collaboration/task-board.json",
+        "docs/ACTIVE_CONTEXT.md"
+      ],
+      "acceptance": "Freeze rpt02-dual-render-archive-v0.1 contract (dual-report-manifest/0.1, dual-report-verification/0.1, HTML+Markdown templates disclosing cutoff/market_data_as_of/run_id/status, 10 degradation codes, fail-closed RPT-01 citation gate blocking with zero archive writes, atomic staging without overwriting existing versions, independent supplement revisions, deterministic re-render parity verification) and Codex implementation task sheet",
+      "evidence": [
+        "docs/contracts/rpt02-dual-render-archive-v0.1.md",
+        "collaboration/codex/B53-RPT02-DUAL-RENDER-ARCHIVE-task.md"
+      ]
+    },
+    {
+      "id": "B53-RPT02-DUAL-RENDER-ARCHIVE",
+      "owner": "codex_dev",
+      "depends_on": [
+        "B53-DESIGN"
+      ],
+      "status": "done",
+      "write_paths": [
+        "src/market_intel/contracts/report_render.py",
+        "src/market_intel/report/templates/__init__.py",
+        "src/market_intel/report/templates/html_template.py",
+        "src/market_intel/report/templates/markdown_template.py",
+        "src/market_intel/report/render.py",
+        "src/market_intel/cli.py",
+        "tests/report/test_render.py",
+        "docs/development-status-plan-20261130-batch53.md",
+        "collaboration/task-board.json",
+        "docs/ACTIVE_CONTEXT.md"
+      ],
+      "acceptance": "Implement pure report_render contract validators, pure sanitized HTML & Markdown template renderers, RPT-01 citation-gate-guarded atomic dual-report publisher with honest degradation & non-overwriting supplement revisions, read-only re-render verifier, pure-Python zero-env CLIs publish-dual-report & verify-dual-report (exit 0/2/1), and comprehensive offline tests",
+      "evidence": [
+        "collaboration/codex/B53-RPT02-DUAL-RENDER-ARCHIVE-task.md",
+        "docs/development-status-plan-20261130-batch53.md",
+        "docs/verification/batch-53-review.md",
+        "Offline developer targeted regression: 70 run, 69 passed, 1 Windows symlink skip, 0 failures or errors (41.203 s, exit 0). Full scripts/dev.ps1 test: 938 run, 934 passed, 4 Windows symlink skips, 0 failures or errors (277.197 s, exit 0). All 11 Batch53 tests passed. Model credential removed and real network requests: 0."
+      ]
+    },
+    {
+      "id": "QA-B53",
+      "owner": "independent_qa",
+      "depends_on": [
+        "B53-RPT02-DUAL-RENDER-ARCHIVE"
+      ],
+      "status": "done",
+      "write_paths": [
+        "tests/test_batch53_rpt02_qa.py",
+        "docs/verification/batch-53-review.md"
+      ],
+      "acceptance": "Independent adversarial QA review of Codex Batch53 RPT-02 implementation (bidirectional manifest/verification invariants, HTML/Markdown injection & required disclosures, degradation vs published derivation, citation-gate zero-write blocking, crash/overlap/overwrite protection, supplement revision immutability, deterministic re-render tamper detection, zero-env CLI, WAL/NTFS junction/UNC safety) and full offline regression verification",
+      "evidence": [
+        "tests/test_batch53_rpt02_qa.py",
+        "docs/verification/batch-53-review.md"
       ]
     }
   ]

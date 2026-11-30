@@ -6,9 +6,9 @@
 ## 1. 基线快照
 
 - **更新时间**：`2026-11-30`
-- **任务统计**：已完成 `10` / 进行中 `4` / 待开发 `11` / 已取消 `1`
-- **最新状态**：Batch52 accepted after QA-B52 Round-2 PASS (927 run, 923 passed, 4 Windows symlink skips, 0 failed; RPT-01 strict cutoff selection & fail-closed citation gate landed and advanced to in_progress; publish sheet collaboration/codex/PUBLISH-B52-task.md). Ready to push Batch52 and advance next batch.
-- **最新交接**：`docs/development-status-plan-20261130-batch52.md`
+- **任务统计**：已完成 `10` / 进行中 `5` / 待开发 `10` / 已取消 `1`
+- **最新状态**：Batch53 accepted after QA-B53 Round-1 PASS with 0 blocking defects (949 run, 945 passed, 4 Windows symlink skips, 0 failed; RPT-02 dual-template render, degradation & atomic archive landed and advanced to in_progress; publish sheet collaboration/codex/PUBLISH-B53-task.md). Ready to push Batch53 and advance next batch.
+- **最新交接**：`docs/development-status-plan-20261130-batch53.md`
 - **闸门状态**：`G0`: passed_local | `G1`: partial | `G2`: partial | `G3`: not_accepted | `G4`: not_started | `G5`: not_started
 
 ## 2. 当前进行中任务（优先推进）
@@ -33,6 +33,11 @@
 - 可写路径：`src/market_intel/report/selection.py`, `src/market_intel/report/validation.py`, `tests/report/test_selection.py`, `tests/report/test_validation.py`
 - 当前进展：Batch52 accepted after QA-B52 Round-2 PASS (927 run, 923 passed, 4 Windows symlink skips, 0 failed): implemented frozen rpt01-selection-validation-v0.1 contracts (report-selection-draft/0.1, report-citation-gate/0.1), dual-source strict cutoff selection (store R01/R02/R03 + verified NLP-02 extraction overlay with late execution/review blocking), facts/interpretations/watch_items separation with empty_topics_omitted=true, fail-closed 11-code citation gate, sanitized Markdown renderer, and strictly read-only zero-env CLIs select-report-inputs & validate-report-citations. End-to-end live G3 publication and RPT-02 template integration remain pending.
 
+### `RPT-02` 实现双模板、降级与原子归档
+- 负责人：`model-report-agent` | 闸门：`G3` | 依赖：`RPT-01`
+- 可写路径：`src/market_intel/report/templates/`, `src/market_intel/report/render.py`, `tests/report/test_render.py`, `docs/report-samples/`
+- 当前进展：Batch53 accepted after QA-B53 Round-1 PASS with 0 blocking defects (949 run, 945 passed, 4 Windows symlink skips, 0 failed): implemented frozen rpt02-dual-render-archive-v0.1 contracts (dual-report-manifest/0.1, dual-report-verification/0.1), pure sanitized HTML & Markdown template renderers (report/templates/), RPT-01 citation-gate-guarded atomic publisher (zero archive writes on citation failure, honest 10-code degradation vs published derivation, non-overwriting atomic staging & independent supplement revisions), read-only deterministic re-render parity verifier, and zero-env CLIs publish-dual-report & verify-dual-report. Live-source end-to-end G3 release and human review remain pending.
+
 ## 3. 待开发任务队列
 
 **等待前置依赖**：
@@ -41,7 +46,6 @@
 | :--- | :--- | :--- | :--- |
 | `MKT-02` | 实现行情与日历的版本化同步 | `G4` | `MKT-01` |
 | `NLP-03` | 实现规则聚类、歧义裁决与冲突保留 | `G4` | `NLP-02` |
-| `RPT-02` | 实现双模板、降级与原子归档 | `G3` | `RPT-01` |
 | `REV-01` | 冻结判断与评价协议 | `G4` | `MKT-02`, `NLP-03` |
 | `REV-02` | 实现成熟队列与AR/CAR核对 | `G4` | `REV-01` |
 | `REV-03` | 实现周度样本与结果报告 | `G4` | `REV-02` |
@@ -51,14 +55,14 @@
 | `WB-02` | WorkBuddy时间与收益黑盒复核 | `G4` | `REV-02` |
 | `WB-03` | WorkBuddy报告阅读与证据抽检 | `G3` | `RPT-02` |
 
-## 4. 最近批次收尾（`batch52_work_packages`）
+## 4. 最近批次收尾（`batch53_work_packages`）
 
-- `B52-DESIGN`（`done` / `antigravity_lead`）：`docs/contracts/rpt01-selection-validation-v0.1.md`, `collaboration/codex/B52-RPT01-SELECTION-VALIDATION-task.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
-- `B52-RPT01-SELECTION-VALIDATION`（`done` / `codex_dev`）：`src/market_intel/contracts/report_selection.py`, `src/market_intel/report/selection.py`, `src/market_intel/report/validation.py`, `src/market_intel/cli.py`, `tests/report/__init__.py`, `tests/report/test_selection.py`, `tests/report/test_validation.py`, `docs/development-status-plan-20261130-batch52.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
-- `QA-B52`（`done` / `independent_qa`）：`tests/test_batch52_rpt01_qa.py`, `docs/verification/batch-52-review.md`
+- `B53-DESIGN`（`done` / `antigravity_lead`）：`docs/contracts/rpt02-dual-render-archive-v0.1.md`, `collaboration/codex/B53-RPT02-DUAL-RENDER-ARCHIVE-task.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
+- `B53-RPT02-DUAL-RENDER-ARCHIVE`（`done` / `codex_dev`）：`src/market_intel/contracts/report_render.py`, `src/market_intel/report/templates/__init__.py`, `src/market_intel/report/templates/html_template.py`, `src/market_intel/report/templates/markdown_template.py`, `src/market_intel/report/render.py`, `src/market_intel/cli.py`, `tests/report/test_render.py`, `docs/development-status-plan-20261130-batch53.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
+- `QA-B53`（`done` / `independent_qa`）：`tests/test_batch53_rpt02_qa.py`, `docs/verification/batch-53-review.md`
 
 ## 5. 新会话最小启动清单
 
-1. 必读：`AGENTS.md` + 本文件 `docs/ACTIVE_CONTEXT.md` + `docs/development-status-plan-20261130-batch52.md`
+1. 必读：`AGENTS.md` + 本文件 `docs/ACTIVE_CONTEXT.md` + `docs/development-status-plan-20261130-batch53.md`
 2. 按需读：本轮任务对应的 `docs/contracts/*.md` 与允许修改的 2~3 个源码/测试文件
 3. 刷新本文件：更新 `collaboration/task-board.json` 后运行 `./.venv/Scripts/python.exe scripts/build-active-context.py`

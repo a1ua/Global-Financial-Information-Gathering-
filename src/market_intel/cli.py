@@ -18,6 +18,7 @@ from .pipeline.capture_state import checkpoint
 from .ops.backup import create_backup, restore_backup, verify_backup
 from .report.verify import verify_report
 from .report.conflicts import inspect_session_brief_conflicts, render_session_brief_conflicts_markdown
+from .report.render import publish_dual_report, verify_published_dual_report
 from .report.session_brief import _safe_file, render_session_brief, replay_session_brief, verify_session_brief
 from .report.selection import (
     render_report_selection_markdown,
@@ -489,6 +490,65 @@ def _report_selection_command(command, argv):
     return code
 
 
+def _dual_report_command(command, argv):
+    publish = command == "publish-dual-report"
+    reason = "dual_report_publish_invalid" if publish else "dual_report_verification_invalid"
+    fields = {
+        "archive": "archive_root", "report-id": "report_id", "workspace": "workspace",
+        "replay": "replay_dir", "result": "result_path", "support-review": "support_review_path",
+    }
+    required = {"archive_root", "report_id"}
+    switches = {}
+    if publish:
+        fields.update({
+            "run-id": "run_id", "report-type": "report_type", "session-date": "market_session_date",
+            "cutoff": "cutoff", "display-timezone": "display_timezone", "market-data-as-of": "market_data_as_of",
+            "supersedes": "supersedes_report_id", "generated-at": "generated_at", "draft": "draft_or_path",
+        })
+        required.update(("run_id", "report_type", "market_session_date", "cutoff"))
+        switches = {"--include-synthetic": "include_synthetic", "--retrospective": "retrospective"}
+    options = {}
+    show_help = False
+    try:
+        arguments = iter(argv)
+        for flag in arguments:
+            if flag in {"-h", "--help"}:
+                show_help = True
+                continue
+            if flag in switches:
+                options[switches[flag]] = True
+                continue
+            name, separator, value = flag.partition("=")
+            if not name.startswith("--") or name[2:] not in fields:
+                raise ValueError
+            if not separator:
+                value = next(arguments, "")
+                if value.startswith("-"):
+                    raise ValueError
+            if not value:
+                raise ValueError
+            options[fields[name[2:]]] = value
+        if show_help:
+            source = "(--workspace DIR | --replay DIR --result FILE [--support-review FILE])"
+            details = (
+                "--run-id ID --report-type pre_market|post_market --session-date YYYY-MM-DD --cutoff UTC_Z "
+                f"{source} [--draft FILE] [--display-timezone IANA] [--market-data-as-of UTC_Z] "
+                "[--supersedes ID] [--include-synthetic] [--retrospective] [--generated-at UTC_Z]"
+                if publish else f"[{source}]"
+            )
+            print(f"usage: market-intel {command} --archive DIR --report-id ID {details}")
+            return 0
+        if not required <= options.keys():
+            raise ValueError
+        result = publish_dual_report(**options) if publish else verify_published_dual_report(**options)
+        output = json.dumps(result, ensure_ascii=False)
+    except (OSError, ValueError, RecursionError):
+        print(json.dumps({"status": "failed", "error_type": "ValueError", "reason": reason}), file=sys.stderr)
+        return 1
+    print(output)
+    return 2 if result.get("status") == "blocked_by_citation_gate" else 0
+
+
 def main(argv=None):
     arguments = sys.argv[1:] if argv is None else argv
     command = next(iter(arguments), None)
@@ -500,6 +560,8 @@ def main(argv=None):
         return _extraction_evaluation_command(command, arguments[1:])
     if command in {"select-report-inputs", "validate-report-citations"}:
         return _report_selection_command(command, arguments[1:])
+    if command in {"publish-dual-report", "verify-dual-report"}:
+        return _dual_report_command(command, arguments[1:])
     parser = argparse.ArgumentParser(description="Evidence-first market intelligence; bounded source capture and recovery")
     conflict_command = next(iter(arguments), None) == "inspect-session-brief-conflicts"
     audit_command = next(iter(arguments), None) == "ops-workspace-audit"
@@ -715,6 +777,8 @@ def main(argv=None):
     sub.add_parser("evaluate-extraction-run", help="Evaluate a frozen extraction run against independent labels read-only")
     sub.add_parser("select-report-inputs", help="Select report inputs at a fixed UTC cutoff read-only")
     sub.add_parser("validate-report-citations", help="Check a report draft's citations before publication read-only")
+    sub.add_parser("publish-dual-report", help="Publish a citation-checked HTML and Markdown report")
+    sub.add_parser("verify-dual-report", help="Verify an archived dual-format report read-only")
     ops_tpl = sub.add_parser("ops-render-task-template", help="Render dry-run Windows Task Scheduler XML template; never installs")
     ops_tpl.add_argument("--job", choices=("pre_market", "post_market"), required=True)
     ops_tpl.add_argument("--task-name", required=True)
