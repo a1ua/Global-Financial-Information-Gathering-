@@ -5,10 +5,10 @@
 
 ## 1. 基线快照
 
-- **更新时间**：`2026-11-29`
+- **更新时间**：`2026-11-30`
 - **任务统计**：已完成 `10` / 进行中 `3` / 待开发 `12` / 已取消 `1`
-- **最新状态**：Batch50 accepted after QA-B50 Round-2 PASS (874 run, 870 passed, 4 Windows symlink skips, 0 failed; NLP-02 extraction runner & evidence binding landed and advanced to in_progress; publish sheet collaboration/codex/PUBLISH-B50-task.md). Ready to push Batch50 and run controlled live extraction or advance next batch.
-- **最新交接**：`docs/development-status-plan-20261129-batch50.md`
+- **最新状态**：Batch51 accepted after QA-B51 Round-2 PASS (898 run, 894 passed, 4 Windows symlink skips, 0 failed; NLP-02 independent labeled evaluation & human support-review gate landed; publish sheet collaboration/codex/PUBLISH-B51-task.md). Ready to push Batch51 and advance next batch or real-candidate controlled live extraction & review.
+- **最新交接**：`docs/development-status-plan-20261129-batch51.md`
 - **闸门状态**：`G0`: passed_local | `G1`: partial | `G2`: partial | `G3`: not_accepted | `G4`: not_started | `G5`: not_started
 
 ## 2. 当前进行中任务（优先推进）
@@ -26,7 +26,7 @@
 ### `NLP-02` 实现抽取分类与证据绑定
 - 负责人：`model-report-agent` | 闸门：`G3` | 依赖：`NLP-01`, `SRC-03`
 - 可写路径：`src/market_intel/pipeline/process/extract.py`, `src/market_intel/pipeline/process/evidence.py`, `tests/process/`, `tests/evaluation/`
-- 当前进展：Batch34-39 accepted synthetic extraction validation and CLI evaluation with provenance/diagnostics. Batch50 accepted after QA-B50 Round-2 PASS (874 run, 870 passed, 4 Windows symlink skips, 0 failed): implemented frozen nlp02-extraction-runner-v0.1 contracts (extraction-proposal/0.1, extraction-run-result/0.1, extraction-run-verification/0.1), deterministic Unicode code-point quote & entity binding with 10 quarantine codes, metadata_only non-fabrication, default offline mock + explicit --live DeepSeek runner reusing the 10 CNY UTC ledger, sanitized Markdown renderer, and read-only verify-extraction-run CLI. Semantic extraction accuracy, manual content support review (content_support_reviewed=false), independent labeled dev/val evaluation, and controlled live extraction on real candidates remain pending.
+- 当前进展：Batch34-39 accepted synthetic extraction validation and CLI evaluation with provenance/diagnostics. Batch50 accepted after QA-B50 Round-2 PASS (874 run, 870 passed, 4 Windows symlink skips, 0 failed): implemented frozen nlp02-extraction-runner-v0.1 contracts (extraction-proposal/0.1, extraction-run-result/0.1, extraction-run-verification/0.1), deterministic Unicode code-point quote & entity binding with 10 quarantine codes, metadata_only non-fabrication, default offline mock + explicit --live DeepSeek runner reusing the 10 CNY UTC ledger, sanitized Markdown renderer, and read-only verify-extraction-run CLI. Batch51 accepted after QA-B51 Round-2 PASS (898 run, 894 passed, 4 Windows symlink skips, 0 failed): implemented frozen nlp02-eval-support-review-v0.1 contracts, strictly read-only zero-env verify-support-review & evaluate-extraction-run CLIs with full-denominator integer bps scoring, tamper-bound human evidence-support review, and honest G3-NLP02 gate assessment (auto_closes_gate=false). Real-candidate --live extraction, independent human labeling, human support review, and human G3 signoff remain pending.
 
 ## 3. 待开发任务队列
 
@@ -47,14 +47,14 @@
 | `WB-02` | WorkBuddy时间与收益黑盒复核 | `G4` | `REV-02` |
 | `WB-03` | WorkBuddy报告阅读与证据抽检 | `G3` | `RPT-02` |
 
-## 4. 最近批次收尾（`batch50_work_packages`）
+## 4. 最近批次收尾（`batch51_work_packages`）
 
-- `B50-DESIGN`（`done` / `antigravity_lead`）：`docs/contracts/nlp02-extraction-runner-v0.1.md`, `collaboration/codex/B50-NLP02-EXTRACTION-RUNNER-task.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
-- `B50-NLP02-EXTRACTION-RUNNER`（`done` / `codex_dev`）：`src/market_intel/contracts/extraction_runner.py`, `src/market_intel/pipeline/process/evidence.py`, `src/market_intel/pipeline/process/extract.py`, `src/market_intel/cli.py`, `tests/test_extraction_runner.py`, `docs/development-status-plan-20261129-batch50.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
-- `QA-B50`（`done` / `independent_qa`）：`tests/test_batch50_extraction_runner_qa.py`, `docs/verification/batch-50-review.md`
+- `B51-DESIGN`（`done` / `antigravity_lead`）：`docs/contracts/nlp02-eval-support-review-v0.1.md`, `collaboration/codex/B51-NLP02-EVAL-AND-SUPPORT-REVIEW-task.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
+- `B51-NLP02-EVAL-AND-SUPPORT-REVIEW`（`done` / `codex_dev`）：`src/market_intel/contracts/extraction_evaluation.py`, `src/market_intel/pipeline/process/evaluation.py`, `src/market_intel/cli.py`, `tests/evaluation/__init__.py`, `tests/evaluation/test_extraction_evaluation.py`, `docs/development-status-plan-20261129-batch51.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
+- `QA-B51`（`done` / `independent_qa`）：`tests/test_batch51_extraction_evaluation_qa.py`, `docs/verification/batch-51-review.md`
 
 ## 5. 新会话最小启动清单
 
-1. 必读：`AGENTS.md` + 本文件 `docs/ACTIVE_CONTEXT.md` + `docs/development-status-plan-20261129-batch50.md`
+1. 必读：`AGENTS.md` + 本文件 `docs/ACTIVE_CONTEXT.md` + `docs/development-status-plan-20261129-batch51.md`
 2. 按需读：本轮任务对应的 `docs/contracts/*.md` 与允许修改的 2~3 个源码/测试文件
 3. 刷新本文件：更新 `collaboration/task-board.json` 后运行 `./.venv/Scripts/python.exe scripts/build-active-context.py`

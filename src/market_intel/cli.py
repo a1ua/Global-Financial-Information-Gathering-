@@ -35,6 +35,11 @@ from .pipeline.process.cluster import (
     plan_synthetic_event_clusters,
 )
 from .pipeline.process.evidence import render_extraction_run_markdown, verify_extraction_run_file
+from .pipeline.process.evaluation import (
+    evaluate_extraction_run_files,
+    render_extraction_evaluation_markdown,
+    verify_support_review_file,
+)
 from .pipeline.process.extract import run_extraction_candidates
 from .pipeline.evidence_candidates import plan_evidence_candidates
 from .pipeline.market_sample_audit import audit_sse_index_sample, audit_szse_index_sample, compare_index_samples
@@ -364,6 +369,55 @@ def _extraction_command(command, argv):
     return code
 
 
+def _extraction_evaluation_command(command, argv):
+    verify = command == "verify-support-review"
+    reason = "extraction_support_review_invalid" if verify else "extraction_evaluation_invalid"
+    options = {"replay": None, "result": None, "support-review": None}
+    if not verify:
+        options.update(labels=None, format="json")
+    try:
+        arguments = iter(argv)
+        show_help = False
+        for flag in arguments:
+            if flag in {"-h", "--help"}:
+                show_help = True
+                continue
+            name, separator, value = flag.partition("=")
+            if not name.startswith("--") or name[2:] not in options:
+                raise ValueError
+            if not separator:
+                value = next(arguments, "")
+                if value.startswith("-"):
+                    raise ValueError
+            if not value:
+                raise ValueError
+            options[name[2:]] = value
+        if show_help:
+            usage = ("--replay DIR --result FILE --support-review FILE" if verify else
+                     "--replay DIR --result FILE --labels FILE [--support-review FILE] [--format json|markdown]")
+            print(f"usage: market-intel {command} {usage}")
+            return 0
+        replay, result, support = (options[name] for name in ("replay", "result", "support-review"))
+        if replay is None or result is None:
+            raise ValueError
+        if verify:
+            if support is None:
+                raise ValueError
+            report = verify_support_review_file(replay, result, support)
+            output = json.dumps(report, ensure_ascii=False)
+        else:
+            if options["labels"] is None or options["format"] not in {"json", "markdown"}:
+                raise ValueError
+            report = evaluate_extraction_run_files(replay, result, options["labels"], support_review_path=support)
+            output = (render_extraction_evaluation_markdown(report) if options["format"] == "markdown"
+                      else json.dumps(report, ensure_ascii=False))
+    except (OSError, ValueError, RecursionError):
+        print(json.dumps({"status": "failed", "error_type": "ValueError", "reason": reason}), file=sys.stderr)
+        return 1
+    print(output)
+    return 0
+
+
 def main(argv=None):
     arguments = sys.argv[1:] if argv is None else argv
     command = next(iter(arguments), None)
@@ -371,6 +425,8 @@ def main(argv=None):
         return _external_gate_command(command, arguments[1:])
     if command in {"run-extraction-candidates", "verify-extraction-run"}:
         return _extraction_command(command, arguments[1:])
+    if command in {"verify-support-review", "evaluate-extraction-run"}:
+        return _extraction_evaluation_command(command, arguments[1:])
     parser = argparse.ArgumentParser(description="Evidence-first market intelligence; bounded source capture and recovery")
     conflict_command = next(iter(arguments), None) == "inspect-session-brief-conflicts"
     audit_command = next(iter(arguments), None) == "ops-workspace-audit"
@@ -582,6 +638,8 @@ def main(argv=None):
     sub.add_parser("assemble-gate-evidence", help="Assemble sanitized local gate evidence read-only")
     sub.add_parser("run-extraction-candidates", help="Run bounded extraction over frozen candidates")
     sub.add_parser("verify-extraction-run", help="Verify extraction output against frozen candidates read-only")
+    sub.add_parser("verify-support-review", help="Verify a human support review against a frozen extraction run")
+    sub.add_parser("evaluate-extraction-run", help="Evaluate a frozen extraction run against independent labels read-only")
     ops_tpl = sub.add_parser("ops-render-task-template", help="Render dry-run Windows Task Scheduler XML template; never installs")
     ops_tpl.add_argument("--job", choices=("pre_market", "post_market"), required=True)
     ops_tpl.add_argument("--task-name", required=True)
