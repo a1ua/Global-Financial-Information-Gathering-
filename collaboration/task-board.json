@@ -1,7 +1,7 @@
 {
   "version": "3.0",
   "updated_at": "2026-11-30",
-  "status_note": "Batch51 accepted after QA-B51 Round-2 PASS (898 run, 894 passed, 4 Windows symlink skips, 0 failed; NLP-02 independent labeled evaluation & human support-review gate landed; publish sheet collaboration/codex/PUBLISH-B51-task.md). Ready to push Batch51 and advance next batch or real-candidate controlled live extraction & review.",
+  "status_note": "Batch52 accepted after QA-B52 Round-2 PASS (927 run, 923 passed, 4 Windows symlink skips, 0 failed; RPT-01 strict cutoff selection & fail-closed citation gate landed and advanced to in_progress; publish sheet collaboration/codex/PUBLISH-B52-task.md). Ready to push Batch52 and advance next batch.",
   "tasks": [
     {
       "id": "ENG-01",
@@ -437,7 +437,7 @@
         "tests/report/test_selection.py",
         "tests/report/test_validation.py"
       ],
-      "status": "planned",
+      "status": "in_progress",
       "estimate_hours": [
         4,
         6
@@ -447,6 +447,12 @@
         "截点后的首次观察数据不进入截点版",
         "无效引用拒绝发布",
         "事实、解释及观察事项明确区分，无主题不强填"
+      ],
+      "progress_note": "Batch52 accepted after QA-B52 Round-2 PASS (927 run, 923 passed, 4 Windows symlink skips, 0 failed): implemented frozen rpt01-selection-validation-v0.1 contracts (report-selection-draft/0.1, report-citation-gate/0.1), dual-source strict cutoff selection (store R01/R02/R03 + verified NLP-02 extraction overlay with late execution/review blocking), facts/interpretations/watch_items separation with empty_topics_omitted=true, fail-closed 11-code citation gate, sanitized Markdown renderer, and strictly read-only zero-env CLIs select-report-inputs & validate-report-citations. End-to-end live G3 publication and RPT-02 template integration remain pending.",
+      "evidence": [
+        "docs/contracts/rpt01-selection-validation-v0.1.md",
+        "docs/development-status-plan-20261130-batch52.md",
+        "docs/verification/batch-52-review.md"
       ]
     },
     {
@@ -3810,6 +3816,73 @@
       "evidence": [
         "tests/test_batch51_extraction_evaluation_qa.py",
         "docs/verification/batch-51-review.md"
+      ]
+    }
+  ],
+  "batch52_work_packages": [
+    {
+      "id": "B52-DESIGN",
+      "owner": "antigravity_lead",
+      "depends_on": [
+        "QA-B51"
+      ],
+      "status": "done",
+      "write_paths": [
+        "docs/contracts/rpt01-selection-validation-v0.1.md",
+        "collaboration/codex/B52-RPT01-SELECTION-VALIDATION-task.md",
+        "collaboration/task-board.json",
+        "docs/ACTIVE_CONTEXT.md"
+      ],
+      "acceptance": "Freeze rpt01-selection-validation-v0.1 contract (report-selection-draft/0.1, report-citation-gate/0.1, R01/R02/R03 strict cutoff across store & NLP-02 extraction overlay, 10 watch codes, 11 citation violation codes, facts/interpretations/watch_items separation, empty-topics-omitted, zero-env read-only CLI) and Codex implementation task sheet",
+      "evidence": [
+        "docs/contracts/rpt01-selection-validation-v0.1.md",
+        "collaboration/codex/B52-RPT01-SELECTION-VALIDATION-task.md"
+      ]
+    },
+    {
+      "id": "B52-RPT01-SELECTION-VALIDATION",
+      "owner": "codex_dev",
+      "depends_on": [
+        "B52-DESIGN"
+      ],
+      "status": "done",
+      "write_paths": [
+        "src/market_intel/contracts/report_selection.py",
+        "src/market_intel/report/selection.py",
+        "src/market_intel/report/validation.py",
+        "src/market_intel/cli.py",
+        "tests/report/__init__.py",
+        "tests/report/test_selection.py",
+        "tests/report/test_validation.py",
+        "docs/development-status-plan-20261130-batch52.md",
+        "collaboration/task-board.json",
+        "docs/ACTIVE_CONTEXT.md"
+      ],
+      "acceptance": "Implement pure report_selection & citation_gate validators, dual-source (store + verified NLP-02 extraction overlay) strict cutoff selector with sanitized Markdown renderer, fail-closed publication citation gate, pure-Python zero-env CLIs select-report-inputs & validate-report-citations (exit 0/2/1), and comprehensive offline tests",
+      "evidence": [
+        "collaboration/codex/B52-RPT01-SELECTION-VALIDATION-task.md",
+        "collaboration/codex/B52-FIX-task.md",
+        "docs/development-status-plan-20261130-batch52.md",
+        "docs/verification/batch-52-review.md",
+        "Offline developer targeted regression: 68 run, 67 passed, 1 Windows symlink skip, 0 failures or errors (66.627 s, exit 0). Full scripts/dev.ps1 test: 912 run, 908 passed, 4 Windows symlink skips, 0 failures or errors (250.185 s, exit 0). All 14 Batch52 tests passed. Model credential removed and real network requests: 0.",
+        "Round-1 DEFECT-B52-01 fixed: the two original QA reproductions now pass. Offline targeted regression including QA-B52: 83 run, 82 passed, 1 Windows symlink skip, 0 failures or errors (82.750 s, exit 0). Full scripts/dev.ps1 test: 927 run, 923 passed, 4 Windows symlink skips, 0 failures or errors (266.807 s, exit 0). All 15 QA-B52 cases passed. Model credential removed and real network requests: 0."
+      ]
+    },
+    {
+      "id": "QA-B52",
+      "owner": "independent_qa",
+      "depends_on": [
+        "B52-RPT01-SELECTION-VALIDATION"
+      ],
+      "status": "done",
+      "write_paths": [
+        "tests/test_batch52_rpt01_qa.py",
+        "docs/verification/batch-52-review.md"
+      ],
+      "acceptance": "Independent adversarial QA review of Codex Batch52 RPT-01 implementation (bidirectional contract invariants, R01/R02/R03 strict cutoff & extraction overlay late execution/review blocking, all 10 watch codes & 11 citation violations, facts/interpretations/watch_items isolation, WAL/NTFS junction/UNC safety, zero-env pure-Python CLI, Markdown/HTML injection) and full offline regression verification",
+      "evidence": [
+        "tests/test_batch52_rpt01_qa.py",
+        "docs/verification/batch-52-review.md"
       ]
     }
   ]

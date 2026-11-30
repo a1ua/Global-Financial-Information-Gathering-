@@ -19,6 +19,12 @@ from .ops.backup import create_backup, restore_backup, verify_backup
 from .report.verify import verify_report
 from .report.conflicts import inspect_session_brief_conflicts, render_session_brief_conflicts_markdown
 from .report.session_brief import _safe_file, render_session_brief, replay_session_brief, verify_session_brief
+from .report.selection import (
+    render_report_selection_markdown,
+    select_report_inputs_from_extraction,
+    select_report_inputs_from_store,
+)
+from .report.validation import validate_report_draft_for_publication
 from .report.weekly_review import render_synthetic_week_markdown
 from .llm import ModelClient, ModelError, Policy
 from .llm.deepseek import DeepSeekTransport
@@ -418,6 +424,71 @@ def _extraction_evaluation_command(command, argv):
     return 0
 
 
+def _report_selection_command(command, argv):
+    validate = command == "validate-report-citations"
+    reason = "report_citation_validation_invalid" if validate else "report_selection_invalid"
+    options = {"workspace": None, "replay": None, "result": None, "support-review": None}
+    if validate:
+        options["draft"] = None
+    else:
+        options.update(cutoff=None, format="json")
+    include_synthetic = False
+    show_help = False
+    try:
+        arguments = iter(argv)
+        for flag in arguments:
+            if flag in {"-h", "--help"}:
+                show_help = True
+                continue
+            if not validate and flag == "--include-synthetic":
+                include_synthetic = True
+                continue
+            name, separator, value = flag.partition("=")
+            if not name.startswith("--") or name[2:] not in options:
+                raise ValueError
+            if not separator:
+                value = next(arguments, "")
+                if value.startswith("-"):
+                    raise ValueError
+            if not value:
+                raise ValueError
+            options[name[2:]] = value
+        if show_help:
+            source = "(--workspace DIR | --replay DIR --result FILE [--support-review FILE])"
+            usage = (f"--draft FILE {source}" if validate else
+                     f"--cutoff UTC_Z {source} [--include-synthetic] [--format json|markdown]")
+            print(f"usage: market-intel {command} {usage}")
+            return 0
+        workspace, replay, result, review = (options[k] for k in ("workspace", "replay", "result", "support-review"))
+        if workspace is not None:
+            if any(value is not None for value in (replay, result, review)):
+                raise ValueError
+        elif replay is None or result is None:
+            raise ValueError
+        if validate:
+            if options["draft"] is None:
+                raise ValueError
+            gate = validate_report_draft_for_publication(options["draft"], workspace=workspace, replay_dir=replay,
+                                                        result_path=result, support_review_path=review)
+            output = json.dumps(gate, ensure_ascii=False)
+            code = 0 if gate["publication_allowed"] else 2
+        else:
+            cutoff, format_ = options["cutoff"], options["format"]
+            if cutoff is None or format_ not in {"json", "markdown"}:
+                raise ValueError
+            draft = (select_report_inputs_from_store(workspace, cutoff, include_synthetic=include_synthetic)
+                     if workspace is not None else select_report_inputs_from_extraction(
+                         replay, result, cutoff, support_review_path=review, include_synthetic=include_synthetic))
+            output = (render_report_selection_markdown(draft) if format_ == "markdown"
+                      else json.dumps(draft, ensure_ascii=False))
+            code = 0
+    except (OSError, ValueError, RecursionError):
+        print(json.dumps({"status": "failed", "error_type": "ValueError", "reason": reason}), file=sys.stderr)
+        return 1
+    print(output)
+    return code
+
+
 def main(argv=None):
     arguments = sys.argv[1:] if argv is None else argv
     command = next(iter(arguments), None)
@@ -427,6 +498,8 @@ def main(argv=None):
         return _extraction_command(command, arguments[1:])
     if command in {"verify-support-review", "evaluate-extraction-run"}:
         return _extraction_evaluation_command(command, arguments[1:])
+    if command in {"select-report-inputs", "validate-report-citations"}:
+        return _report_selection_command(command, arguments[1:])
     parser = argparse.ArgumentParser(description="Evidence-first market intelligence; bounded source capture and recovery")
     conflict_command = next(iter(arguments), None) == "inspect-session-brief-conflicts"
     audit_command = next(iter(arguments), None) == "ops-workspace-audit"
@@ -640,6 +713,8 @@ def main(argv=None):
     sub.add_parser("verify-extraction-run", help="Verify extraction output against frozen candidates read-only")
     sub.add_parser("verify-support-review", help="Verify a human support review against a frozen extraction run")
     sub.add_parser("evaluate-extraction-run", help="Evaluate a frozen extraction run against independent labels read-only")
+    sub.add_parser("select-report-inputs", help="Select report inputs at a fixed UTC cutoff read-only")
+    sub.add_parser("validate-report-citations", help="Check a report draft's citations before publication read-only")
     ops_tpl = sub.add_parser("ops-render-task-template", help="Render dry-run Windows Task Scheduler XML template; never installs")
     ops_tpl.add_argument("--job", choices=("pre_market", "post_market"), required=True)
     ops_tpl.add_argument("--task-name", required=True)
