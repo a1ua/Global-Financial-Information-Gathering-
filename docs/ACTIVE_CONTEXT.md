@@ -6,9 +6,9 @@
 ## 1. 基线快照
 
 - **更新时间**：`2026-12-01`
-- **任务统计**：已完成 `10` / 进行中 `7` / 待开发 `8` / 已取消 `1`
-- **最新状态**：Batch55 accepted after QA-B55 Round-1 PASS (85 targeted passed; 1022 full run, 1018 passed, 4 existing Windows symlink permission skips, 0 failures or errors). REV-02 maturity queue, exact Fraction AR/CAR and immutable review-results ledger delivered. Publish sheet collaboration/codex/PUBLISH-B55-task.md.
-- **最新交接**：`docs/development-status-plan-20261201-batch55.md`
+- **任务统计**：已完成 `10` / 进行中 `8` / 待开发 `7` / 已取消 `1`
+- **最新状态**：Batch56 accepted after QA-B56 Round-1 PASS (109 targeted passed; 1053 full run, 1049 passed, 4 existing Windows symlink permission skips, 0 failures or errors). REV-03 weekly summaries, dual-template publishing, and read-only archive verification delivered. Publish sheet collaboration/codex/PUBLISH-B56-task.md.
+- **最新交接**：`docs/development-status-plan-20261201-batch56.md`
 - **闸门状态**：`G0`: passed_local | `G1`: partial | `G2`: partial | `G3`: not_accepted | `G4`: not_started | `G5`: not_started
 
 ## 2. 当前进行中任务（优先推进）
@@ -48,6 +48,11 @@
 - 可写路径：`src/market_intel/review/calculate.py`, `src/market_intel/review/maturity.py`, `tests/review/test_calculate.py`, `tests/review/test_maturity.py`
 - 当前进展：Batch26 synthetic close-gated two-leg AR/CAR calculation accepted. Batch55 accepted after QA-B55 Round-1 PASS with 0 blocking defects (85 targeted pass; 1022 full run, 1018 passed, 4 Windows symlink skips, 0 failed): froze docs/contracts/rev02-maturity-ar-car-v0.1.md, implemented review/maturity.py (review-market-snapshot/0.1, maturity-queue-entry/0.1, maturity-queue/0.1, R05 strict excluded > unavailable > pending > eligible precedence without zero-fill, single-tx read-only anti-lookahead queue) & review/calculate.py (exact Fraction 8-decimal AR/CAR for open-close & close-close, benchmark_relative & absolute_return, unrounded integer bps hit rules, append-only review-results.db schema 1 with UPDATE/DELETE/INSERT triggers, R06 first_evaluation & revision_recalculation chain, pre-Tx1 zero-write guards, and strictly read-only independent recomputation verifier), plus pure-Python zero-env CLIs freeze-market-snapshot / build-maturity-queue / evaluate-prediction / verify-review-results-ledger. Authorized real market feeds and real-data G4 evaluation remain pending.
 
+### `REV-03` 实现周度样本与结果报告
+- 负责人：`data-review-agent` | 闸门：`G4` | 依赖：`REV-02`
+- 可写路径：`src/market_intel/review/summary.py`, `tests/review/test_summary.py`, `docs/review-samples/`
+- 当前进展：Batch27-29 synthetic weekly summary/replay/markdown accepted. Batch56 accepted after QA-B56 Round-1 PASS with 0 blocking defects (109 targeted pass; 1053 full run, 1049 passed, 4 existing Windows symlink skips, 0 failed): froze docs/contracts/rev03-weekly-summary-v0.1.md, implemented review/summary.py (weekly-review-summary/0.1, weekly-review-manifest/0.1, weekly-review-verification/0.1, strict R07 union-deduplicated independent_event_families, zero cross-protocol mixing by evaluation_protocol_sha256, exact Fraction R-7 linear-interpolated CAR quantiles & integer bps rates with null zero-denominators, anti-lookahead R06 latest_as_of/first_evaluation_only selection & superseded-family handling, mandatory non-causality/non-validity/uncalibrated-confidence disclosures, sanitized deterministic HTML & Markdown renderers, atomic non-overwriting publisher, and strictly read-only rerender & dual-ledger verifier), generated & verified clearly-synthetic sample archive docs/review-samples/synthetic-weekly-review-demo/, and added pure-Python zero-env CLIs summarize-weekly-review / publish-weekly-review / verify-weekly-review. Authorized real market feeds and real-data G4 weekly evaluation remain pending.
+
 ## 3. 待开发任务队列
 
 **等待前置依赖**：
@@ -56,21 +61,20 @@
 | :--- | :--- | :--- | :--- |
 | `MKT-02` | 实现行情与日历的版本化同步 | `G4` | `MKT-01` |
 | `NLP-03` | 实现规则聚类、歧义裁决与冲突保留 | `G4` | `NLP-02` |
-| `REV-03` | 实现周度样本与结果报告 | `G4` | `REV-02` |
 | `OPS-01` | 实现调度、锁与漏跑恢复 | `G3` | `RPT-02` |
 | `QA-01` | 独立集成、故障与时间边界回归 | `G5` | `OPS-01`, `REV-03` |
 | `QA-02` | 运行观察、手册与最终交付验收 | `G5` | `QA-01` |
 | `WB-02` | WorkBuddy时间与收益黑盒复核 | `G4` | `REV-02` |
 | `WB-03` | WorkBuddy报告阅读与证据抽检 | `G3` | `RPT-02` |
 
-## 4. 最近批次收尾（`batch55_work_packages`）
+## 4. 最近批次收尾（`batch56_work_packages`）
 
-- `B55-DESIGN`（`done` / `antigravity_lead`）：`docs/contracts/rev02-maturity-ar-car-v0.1.md`, `collaboration/codex/B55-REV02-MATURITY-CALCULATE-task.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
-- `B55-REV02-MATURITY-CALCULATE`（`done` / `codex_dev`）：`src/market_intel/review/maturity.py`, `src/market_intel/review/calculate.py`, `src/market_intel/cli.py`, `tests/review/test_maturity.py`, `tests/review/test_calculate.py`, `docs/development-status-plan-20261201-batch55.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
-- `QA-B55`（`done` / `independent_qa`）：`tests/test_batch55_rev02_qa.py`, `docs/verification/batch-55-review.md`
+- `B56-DESIGN`（`done` / `antigravity_lead`）：`docs/contracts/rev03-weekly-summary-v0.1.md`, `collaboration/codex/B56-REV03-WEEKLY-SUMMARY-task.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
+- `B56-REV03-WEEKLY-SUMMARY`（`done` / `codex_dev`）：`src/market_intel/review/summary.py`, `src/market_intel/cli.py`, `tests/review/test_summary.py`, `docs/review-samples/synthetic-weekly-review-demo/`, `docs/development-status-plan-20261201-batch56.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
+- `QA-B56`（`done` / `independent_qa`）：`tests/test_batch56_rev03_qa.py`, `docs/verification/batch-56-review.md`
 
 ## 5. 新会话最小启动清单
 
-1. 必读：`AGENTS.md` + 本文件 `docs/ACTIVE_CONTEXT.md` + `docs/development-status-plan-20261201-batch55.md`
+1. 必读：`AGENTS.md` + 本文件 `docs/ACTIVE_CONTEXT.md` + `docs/development-status-plan-20261201-batch56.md`
 2. 按需读：本轮任务对应的 `docs/contracts/*.md` 与允许修改的 2~3 个源码/测试文件
 3. 刷新本文件：更新 `collaboration/task-board.json` 后运行 `./.venv/Scripts/python.exe scripts/build-active-context.py`

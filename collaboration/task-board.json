@@ -1,7 +1,7 @@
 {
   "version": "3.0",
   "updated_at": "2026-12-01",
-  "status_note": "Batch55 accepted after QA-B55 Round-1 PASS (85 targeted passed; 1022 full run, 1018 passed, 4 existing Windows symlink permission skips, 0 failures or errors). REV-02 maturity queue, exact Fraction AR/CAR and immutable review-results ledger delivered. Publish sheet collaboration/codex/PUBLISH-B55-task.md.",
+  "status_note": "Batch56 accepted after QA-B56 Round-1 PASS (109 targeted passed; 1053 full run, 1049 passed, 4 existing Windows symlink permission skips, 0 failures or errors). REV-03 weekly summaries, dual-template publishing, and read-only archive verification delivered. Publish sheet collaboration/codex/PUBLISH-B56-task.md.",
   "tasks": [
     {
       "id": "ENG-01",
@@ -564,7 +564,7 @@
         "tests/review/test_summary.py",
         "docs/review-samples/"
       ],
-      "status": "planned",
+      "status": "in_progress",
       "estimate_hours": [
         5,
         8
@@ -575,11 +575,15 @@
         "同事件多个标的和窗口不扩大独立事件数",
         "不将描述性表现写成因果或研究有效性证明"
       ],
-      "progress_note": "Batch27 synthetic weekly receipt cohort and per-protocol CAR summary accepted. Formal weekly report awaits production REV-02. Batch28 exposes replay of synthetic weekly results via the offline CLI. Batch29 adds Markdown rendering for the same synthetic summary.",
+      "progress_note": "Batch27-29 synthetic weekly summary/replay/markdown accepted. Batch56 accepted after QA-B56 Round-1 PASS with 0 blocking defects (109 targeted pass; 1053 full run, 1049 passed, 4 existing Windows symlink skips, 0 failed): froze docs/contracts/rev03-weekly-summary-v0.1.md, implemented review/summary.py (weekly-review-summary/0.1, weekly-review-manifest/0.1, weekly-review-verification/0.1, strict R07 union-deduplicated independent_event_families, zero cross-protocol mixing by evaluation_protocol_sha256, exact Fraction R-7 linear-interpolated CAR quantiles & integer bps rates with null zero-denominators, anti-lookahead R06 latest_as_of/first_evaluation_only selection & superseded-family handling, mandatory non-causality/non-validity/uncalibrated-confidence disclosures, sanitized deterministic HTML & Markdown renderers, atomic non-overwriting publisher, and strictly read-only rerender & dual-ledger verifier), generated & verified clearly-synthetic sample archive docs/review-samples/synthetic-weekly-review-demo/, and added pure-Python zero-env CLIs summarize-weekly-review / publish-weekly-review / verify-weekly-review. Authorized real market feeds and real-data G4 weekly evaluation remain pending.",
       "evidence": [
         "docs/verification/batch-27.md",
         "docs/verification/batch-28.md",
-        "docs/development-status-plan-20261122-batch29.md"
+        "docs/development-status-plan-20261122-batch29.md",
+        "docs/contracts/rev03-weekly-summary-v0.1.md",
+        "docs/review-samples/synthetic-weekly-review-demo/manifest.json",
+        "docs/development-status-plan-20261201-batch56.md",
+        "docs/verification/batch-56-review.md"
       ]
     },
     {
@@ -4095,6 +4099,72 @@
       "evidence": [
         "tests/test_batch55_rev02_qa.py",
         "docs/verification/batch-55-review.md"
+      ]
+    }
+  ],
+  "batch56_work_packages": [
+    {
+      "id": "B56-DESIGN",
+      "owner": "antigravity_lead",
+      "depends_on": [
+        "QA-B55"
+      ],
+      "status": "done",
+      "write_paths": [
+        "docs/contracts/rev03-weekly-summary-v0.1.md",
+        "collaboration/codex/B56-REV03-WEEKLY-SUMMARY-task.md",
+        "collaboration/task-board.json",
+        "docs/ACTIVE_CONTEXT.md"
+      ],
+      "acceptance": "Freeze REV-03 weekly review contract (rev03-weekly-summary-v0.1.md covering weekly-review-summary/0.1, weekly-review-manifest/0.1, weekly-review-verification/0.1, R07 union-deduplicated independent_event_families, strict per-protocol bucketing with zero cross-mixing, exact Fraction R-7 CAR quantiles & integer bps rates with null zero-denominators, anti-lookahead R06 latest_as_of/first_evaluation_only selection, non-causality/non-validity disclosures, sanitized HTML/Markdown renderers, atomic non-overwriting archive, read-only rerender & ledger verifier, zero-env CLI) and Codex task sheet with Step 0 PUBLISH-B55 check",
+      "evidence": [
+        "docs/contracts/rev03-weekly-summary-v0.1.md",
+        "collaboration/codex/B56-REV03-WEEKLY-SUMMARY-task.md"
+      ]
+    },
+    {
+      "id": "B56-REV03-WEEKLY-SUMMARY",
+      "owner": "codex_dev",
+      "depends_on": [
+        "B56-DESIGN"
+      ],
+      "status": "done",
+      "write_paths": [
+        "src/market_intel/review/summary.py",
+        "src/market_intel/cli.py",
+        "tests/review/test_summary.py",
+        "docs/review-samples/synthetic-weekly-review-demo/",
+        "docs/development-status-plan-20261201-batch56.md",
+        "collaboration/task-board.json",
+        "docs/ACTIVE_CONTEXT.md"
+      ],
+      "acceptance": "Step 0 verify/push Batch55 per PUBLISH-B55-task.md 13-file whitelist if not yet pushed; implement REV-03 weekly summary & archive contracts, strictly read-only R07/R06 weekly summarizer, sanitized deterministic HTML & Markdown renderers, atomic non-overwriting publisher, read-only rerender & ledger parity verifier (summary.py), verified clearly-synthetic sample archive under docs/review-samples/synthetic-weekly-review-demo/, pure-Python zero-env CLIs summarize-weekly-review / publish-weekly-review / verify-weekly-review, and comprehensive offline tests",
+      "evidence": [
+        "collaboration/codex/B56-REV03-WEEKLY-SUMMARY-task.md",
+        "docs/development-status-plan-20261201-batch56.md",
+        "docs/verification/batch-56-review.md",
+        "Step 0: Batch55 published with exact 13-path allowlist; remote main verified at abbf7d306883a1fcab000e932166dd1543e9d562.",
+        "Final offline targeted regression: 98 run, 98 passed, 0 skips/failures/errors (32.053 s, exit 0); out/batch56-final-targeted.log.",
+        "Final scripts/dev.ps1 test on published Batch55 plus Batch56 implementation, tests and sample: 1042 run, 1038 passed, 4 existing Windows symlink permission skips, 0 failures/errors (369.163 s, exit 0); out/batch56-final-full.log. All 20 Batch56 cases passed.",
+        "Synthetic sample docs/review-samples/synthetic-weekly-review-demo/ verified with both ledgers and byte-identical HTML/Markdown rerender; out/batch56-sample-verification.log.",
+        "Accepted after independent QA-B56 Round-1 PASS with 0 blocking defects: 109 targeted pass (39.205 s, exit 0); full scripts/dev.ps1 test 1053 run, 1049 passed, 4 existing Windows symlink permission skips, 0 failures/errors (293.657 s, exit 0)."
+      ]
+    },
+    {
+      "id": "QA-B56",
+      "owner": "independent_qa",
+      "depends_on": [
+        "B56-REV03-WEEKLY-SUMMARY"
+      ],
+      "status": "done",
+      "write_paths": [
+        "tests/test_batch56_rev03_qa.py",
+        "docs/verification/batch-56-review.md"
+      ],
+      "acceptance": "Independent adversarial QA review of Codex Batch56 REV-03 implementation (all 3 contract bidirectional invariants, R07 5-target x 2-window union independent_event_families=1 & zero cross-protocol mixing, exact Fraction R-7 CAR distribution & integer bps zero-denominator null, anti-lookahead R06 revision selection & superseded-family handling, non-causality/uncalibrated-confidence disclosures & HTML/Markdown XSS/injection escaping, atomic non-overwriting publish & read-only rerender/ledger tamper detection, zero-env CLI, WAL/NTFS junction/UNC safety) and full offline regression verification",
+      "evidence": [
+        "tests/test_batch56_rev03_qa.py",
+        "docs/verification/batch-56-review.md"
       ]
     }
   ]

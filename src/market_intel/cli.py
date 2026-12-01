@@ -709,6 +709,101 @@ def _review_evaluation_command(command, argv):
     return 2 if result.get("status") == "pending_not_recorded" else 0
 
 
+_WEEKLY_REVIEW_COMMANDS = {
+    "summarize-weekly-review": (
+        ("review-dir", "week-monday", "as-of"),
+        ("display-timezone", "revision-policy", "format"),
+        "--review-dir DIR --week-monday YYYY-MM-DD --as-of UTC_Z [--display-timezone IANA] "
+        "[--revision-policy latest_as_of|first_evaluation_only] [--format json|markdown|html]",
+        "weekly_review_invalid",
+    ),
+    "publish-weekly-review": (
+        ("review-dir", "archive-dir", "report-id", "week-monday", "as-of"),
+        ("display-timezone", "revision-policy", "generated-at"),
+        "--review-dir DIR --archive-dir DIR --report-id ID --week-monday YYYY-MM-DD --as-of UTC_Z "
+        "[--display-timezone IANA] [--revision-policy latest_as_of|first_evaluation_only] [--generated-at UTC_Z]",
+        "weekly_review_publish_invalid",
+    ),
+    "verify-weekly-review": (
+        ("archive-dir", "report-id"), ("review-dir",),
+        "--archive-dir DIR --report-id ID [--review-dir DIR]", "weekly_review_verification_invalid",
+    ),
+}
+
+
+def _weekly_review_command(command, argv):
+    from .review.summary import (
+        publish_weekly_review,
+        render_weekly_review_html,
+        render_weekly_review_markdown,
+        summarize_weekly_review,
+        verify_weekly_review_archive,
+    )
+
+    required, optional, usage, reason = _WEEKLY_REVIEW_COMMANDS[command]
+    allowed = set(required + optional)
+    values = {}
+    show_help = False
+    try:
+        arguments = iter(argv)
+        for argument in arguments:
+            if type(argument) is not str:
+                raise ValueError
+            if argument in {"--help", "-h"}:
+                if show_help:
+                    raise ValueError
+                show_help = True
+                continue
+            option, equals, value = argument.partition("=")
+            key = option[2:]
+            if not option.startswith("--") or key not in allowed or key in values:
+                raise ValueError
+            if not equals:
+                value = next(arguments, "")
+                if type(value) is not str or value.startswith("-"):
+                    raise ValueError
+            if not value:
+                raise ValueError
+            values[key] = value
+        if show_help:
+            print(f"usage: market-intel {command} {usage}")
+            return 0
+        if not set(required) <= values.keys():
+            raise ValueError
+        if command == "verify-weekly-review":
+            result = verify_weekly_review_archive(
+                values["archive-dir"], values["report-id"], review_dir=values.get("review-dir"),
+            )
+            output = canonical_json(result) + "\n"
+        else:
+            scope = {
+                "week_monday": values["week-monday"], "as_of": values["as-of"],
+                "display_timezone": values.get("display-timezone", "Asia/Shanghai"),
+                "revision_policy": values.get("revision-policy", "latest_as_of"),
+            }
+            if command == "publish-weekly-review":
+                result = publish_weekly_review(
+                    values["review-dir"], values["archive-dir"], values["report-id"],
+                    generated_at=values.get("generated-at"), **scope,
+                )
+                output = canonical_json(result) + "\n"
+            else:
+                renderers = {
+                    "json": lambda summary: canonical_json(summary) + "\n",
+                    "markdown": render_weekly_review_markdown,
+                    "html": render_weekly_review_html,
+                }
+                renderer = renderers.get(values.get("format", "json"))
+                if renderer is None:
+                    raise ValueError
+                output = renderer(summarize_weekly_review(values["review-dir"], **scope))
+    except (TypeError, ValueError, OSError, RecursionError, sqlite3.Error):
+        print(json.dumps({"status": "failed", "error_type": "ValueError", "reason": reason}), file=sys.stderr)
+        return 1
+    print(output, end="")
+    return 0
+
+
 def main(argv=None):
     arguments = sys.argv[1:] if argv is None else argv
     command = next(iter(arguments), None)
@@ -726,6 +821,8 @@ def main(argv=None):
         return _review_protocol_command(command, arguments[1:])
     if command in _REVIEW_EVALUATION_COMMANDS:
         return _review_evaluation_command(command, arguments[1:])
+    if command in _WEEKLY_REVIEW_COMMANDS:
+        return _weekly_review_command(command, arguments[1:])
     parser = argparse.ArgumentParser(description="Evidence-first market intelligence; bounded source capture and recovery")
     conflict_command = next(iter(arguments), None) == "inspect-session-brief-conflicts"
     audit_command = next(iter(arguments), None) == "ops-workspace-audit"
