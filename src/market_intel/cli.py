@@ -10,6 +10,7 @@ import sqlite3
 import sys
 from uuid import uuid4
 
+from .contracts.candidate_snapshot import canonical_json
 from .contracts.weekly_review import summarize_synthetic_week
 from .contracts.synthetic_extraction import evaluate_synthetic_extraction
 from .capture import SOURCES, collect_all, collect_source, now
@@ -41,7 +42,7 @@ from .pipeline.process.cluster import (
     evaluate_synthetic_event_clusters,
     plan_synthetic_event_clusters,
 )
-from .pipeline.process.evidence import render_extraction_run_markdown, verify_extraction_run_file
+from .pipeline.process.evidence import _safe_path, render_extraction_run_markdown, verify_extraction_run_file
 from .pipeline.process.evaluation import (
     evaluate_extraction_run_files,
     render_extraction_evaluation_markdown,
@@ -71,6 +72,8 @@ from .ops.external_gates import (
     preflight_external_gates,
     render_external_gate_evidence_markdown,
 )
+from .review.predictions import commit_frozen_prediction, verify_prediction_ledger
+from .review.protocol import build_evaluation_protocol
 from .llm.batch import run_mock_candidates
 from .llm.client import _strict_loads
 from .ops.backup import _linked
@@ -549,6 +552,78 @@ def _dual_report_command(command, argv):
     return 2 if result.get("status") == "blocked_by_citation_gate" else 0
 
 
+def _read_review_input(value, *, review_dir=None):
+    path = _safe_path(value)
+    if review_dir is not None and (path.is_relative_to(review_dir) or review_dir.is_relative_to(path)):
+        raise ValueError
+    if not path.is_file():
+        raise ValueError
+    limit = 1024 * 1024
+    with path.open("rb") as stream:
+        data = stream.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError
+    return _strict_loads(data.decode("utf-8"))
+
+
+def _review_protocol_command(command, argv):
+    fields, usage, reason = {
+        "freeze-evaluation-protocol": (
+            ("input",), "--input FILE", "evaluation_protocol_invalid",
+        ),
+        "commit-prediction": (
+            ("review-dir", "protocol", "calendar", "prediction"),
+            "--review-dir DIR --protocol FILE --calendar FILE --prediction FILE [--committed-at UTC_Z]",
+            "prediction_commit_invalid",
+        ),
+        "verify-prediction-ledger": (
+            ("review-dir",), "--review-dir DIR", "prediction_ledger_invalid",
+        ),
+    }[command]
+    allowed = {*fields, "committed-at"} if command == "commit-prediction" else set(fields)
+    values = {}
+    show_help = False
+    try:
+        arguments = iter(argv)
+        for flag in arguments:
+            if flag in {"-h", "--help"}:
+                show_help = True
+                continue
+            name, separator, value = flag.partition("=")
+            if not name.startswith("--") or name[2:] not in allowed:
+                raise ValueError
+            if not separator:
+                value = next(arguments, "")
+                if value.startswith("-"):
+                    raise ValueError
+            if not value:
+                raise ValueError
+            values[name[2:]] = value
+        if show_help:
+            print(f"usage: market-intel {command} {usage}")
+            return 0
+        if not set(fields) <= values.keys():
+            raise ValueError
+        if command == "freeze-evaluation-protocol":
+            result = build_evaluation_protocol(_read_review_input(values["input"]))
+        elif command == "verify-prediction-ledger":
+            result = verify_prediction_ledger(values["review-dir"])
+        else:
+            review_dir = _safe_path(values["review-dir"])
+            prediction = _read_review_input(values["prediction"], review_dir=review_dir)
+            protocol = _read_review_input(values["protocol"], review_dir=review_dir)
+            calendar = _read_review_input(values["calendar"], review_dir=review_dir)
+            result = commit_frozen_prediction(
+                review_dir, prediction, protocol, calendar, committed_at=values.get("committed-at"),
+            )
+        output = canonical_json(result)
+    except (TypeError, ValueError, OSError, RecursionError, sqlite3.Error):
+        print(json.dumps({"status": "failed", "error_type": "ValueError", "reason": reason}), file=sys.stderr)
+        return 1
+    print(output)
+    return 0
+
+
 def main(argv=None):
     arguments = sys.argv[1:] if argv is None else argv
     command = next(iter(arguments), None)
@@ -562,6 +637,8 @@ def main(argv=None):
         return _report_selection_command(command, arguments[1:])
     if command in {"publish-dual-report", "verify-dual-report"}:
         return _dual_report_command(command, arguments[1:])
+    if command in {"freeze-evaluation-protocol", "commit-prediction", "verify-prediction-ledger"}:
+        return _review_protocol_command(command, arguments[1:])
     parser = argparse.ArgumentParser(description="Evidence-first market intelligence; bounded source capture and recovery")
     conflict_command = next(iter(arguments), None) == "inspect-session-brief-conflicts"
     audit_command = next(iter(arguments), None) == "ops-workspace-audit"
@@ -779,6 +856,9 @@ def main(argv=None):
     sub.add_parser("validate-report-citations", help="Check a report draft's citations before publication read-only")
     sub.add_parser("publish-dual-report", help="Publish a citation-checked HTML and Markdown report")
     sub.add_parser("verify-dual-report", help="Verify an archived dual-format report read-only")
+    sub.add_parser("freeze-evaluation-protocol", help="Validate and hash an evaluation protocol")
+    sub.add_parser("commit-prediction", help="Seal a prediction in the independent review ledger")
+    sub.add_parser("verify-prediction-ledger", help="Verify the independent prediction ledger read-only")
     ops_tpl = sub.add_parser("ops-render-task-template", help="Render dry-run Windows Task Scheduler XML template; never installs")
     ops_tpl.add_argument("--job", choices=("pre_market", "post_market"), required=True)
     ops_tpl.add_argument("--task-name", required=True)

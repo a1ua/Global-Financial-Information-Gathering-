@@ -6,9 +6,9 @@
 ## 1. 基线快照
 
 - **更新时间**：`2026-11-30`
-- **任务统计**：已完成 `10` / 进行中 `5` / 待开发 `10` / 已取消 `1`
-- **最新状态**：Batch53 accepted after QA-B53 Round-1 PASS with 0 blocking defects (949 run, 945 passed, 4 Windows symlink skips, 0 failed; RPT-02 dual-template render, degradation & atomic archive landed and advanced to in_progress; publish sheet collaboration/codex/PUBLISH-B53-task.md). Ready to push Batch53 and advance next batch.
-- **最新交接**：`docs/development-status-plan-20261130-batch53.md`
+- **任务统计**：已完成 `10` / 进行中 `6` / 待开发 `9` / 已取消 `1`
+- **最新状态**：Batch54 accepted after QA-B54 Round-2 PASS (979 run, 975 passed, 4 Windows symlink skips, 0 failed; REV-01 evaluation protocol & immutable frozen prediction ledger landed and advanced to in_progress; publish sheet collaboration/codex/PUBLISH-B54-task.md). Ready to push Batch54 and advance REV-02 or next batch.
+- **最新交接**：`docs/development-status-plan-20261130-batch54.md`
 - **闸门状态**：`G0`: passed_local | `G1`: partial | `G2`: partial | `G3`: not_accepted | `G4`: not_started | `G5`: not_started
 
 ## 2. 当前进行中任务（优先推进）
@@ -38,6 +38,11 @@
 - 可写路径：`src/market_intel/report/templates/`, `src/market_intel/report/render.py`, `tests/report/test_render.py`, `docs/report-samples/`
 - 当前进展：Batch53 accepted after QA-B53 Round-1 PASS with 0 blocking defects (949 run, 945 passed, 4 Windows symlink skips, 0 failed): implemented frozen rpt02-dual-render-archive-v0.1 contracts (dual-report-manifest/0.1, dual-report-verification/0.1), pure sanitized HTML & Markdown template renderers (report/templates/), RPT-01 citation-gate-guarded atomic publisher (zero archive writes on citation failure, honest 10-code degradation vs published derivation, non-overwriting atomic staging & independent supplement revisions), read-only deterministic re-render parity verifier, and zero-env CLIs publish-dual-report & verify-dual-report. Live-source end-to-end G3 release and human review remain pending.
 
+### `REV-01` 冻结判断与评价协议
+- 负责人：`data-review-agent` | 闸门：`G4` | 依赖：`MKT-02`, `NLP-03`
+- 可写路径：`src/market_intel/review/protocol.py`, `src/market_intel/review/predictions.py`, `tests/review/test_protocol.py`, `docs/review-protocol.md`
+- 当前进展：Batch25 synthetic receipt-based session planning accepted. Batch54 accepted after QA-B54 Round-2 PASS (979 run, 975 passed, 4 Windows symlink skips, 0 failed): froze formal docs/review-protocol.md & docs/contracts/rev01-protocol-predictions-v0.1.md, implemented review/protocol.py (5 strict bidirectional contracts + R04 strict opens_at > committed_at window planner) & review/predictions.py (append-only review-predictions.db schema 1 with UPDATE/DELETE/INSERT triggers, two-phase commit sealing, context-locked non-forking correction chains, and strictly read-only verifier), plus zero-env CLIs freeze-evaluation-protocol / commit-prediction / verify-prediction-ledger. Authorized real market calendar, price feeds, and downstream REV-02 AR/CAR evaluation remain pending for G4.
+
 ## 3. 待开发任务队列
 
 **等待前置依赖**：
@@ -46,7 +51,6 @@
 | :--- | :--- | :--- | :--- |
 | `MKT-02` | 实现行情与日历的版本化同步 | `G4` | `MKT-01` |
 | `NLP-03` | 实现规则聚类、歧义裁决与冲突保留 | `G4` | `NLP-02` |
-| `REV-01` | 冻结判断与评价协议 | `G4` | `MKT-02`, `NLP-03` |
 | `REV-02` | 实现成熟队列与AR/CAR核对 | `G4` | `REV-01` |
 | `REV-03` | 实现周度样本与结果报告 | `G4` | `REV-02` |
 | `OPS-01` | 实现调度、锁与漏跑恢复 | `G3` | `RPT-02` |
@@ -55,14 +59,14 @@
 | `WB-02` | WorkBuddy时间与收益黑盒复核 | `G4` | `REV-02` |
 | `WB-03` | WorkBuddy报告阅读与证据抽检 | `G3` | `RPT-02` |
 
-## 4. 最近批次收尾（`batch53_work_packages`）
+## 4. 最近批次收尾（`batch54_work_packages`）
 
-- `B53-DESIGN`（`done` / `antigravity_lead`）：`docs/contracts/rpt02-dual-render-archive-v0.1.md`, `collaboration/codex/B53-RPT02-DUAL-RENDER-ARCHIVE-task.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
-- `B53-RPT02-DUAL-RENDER-ARCHIVE`（`done` / `codex_dev`）：`src/market_intel/contracts/report_render.py`, `src/market_intel/report/templates/__init__.py`, `src/market_intel/report/templates/html_template.py`, `src/market_intel/report/templates/markdown_template.py`, `src/market_intel/report/render.py`, `src/market_intel/cli.py`, `tests/report/test_render.py`, `docs/development-status-plan-20261130-batch53.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
-- `QA-B53`（`done` / `independent_qa`）：`tests/test_batch53_rpt02_qa.py`, `docs/verification/batch-53-review.md`
+- `B54-DESIGN`（`done` / `antigravity_lead`）：`docs/review-protocol.md`, `docs/contracts/rev01-protocol-predictions-v0.1.md`, `collaboration/codex/B54-REV01-PROTOCOL-PREDICTIONS-task.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
+- `B54-REV01-PROTOCOL-PREDICTIONS`（`done` / `codex_dev`）：`src/market_intel/review/__init__.py`, `src/market_intel/review/protocol.py`, `src/market_intel/review/predictions.py`, `src/market_intel/cli.py`, `tests/review/__init__.py`, `tests/review/test_protocol.py`, `docs/development-status-plan-20261130-batch54.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
+- `QA-B54`（`done` / `independent_qa`）：`tests/test_batch54_rev01_qa.py`, `docs/verification/batch-54-review.md`
 
 ## 5. 新会话最小启动清单
 
-1. 必读：`AGENTS.md` + 本文件 `docs/ACTIVE_CONTEXT.md` + `docs/development-status-plan-20261130-batch53.md`
+1. 必读：`AGENTS.md` + 本文件 `docs/ACTIVE_CONTEXT.md` + `docs/development-status-plan-20261130-batch54.md`
 2. 按需读：本轮任务对应的 `docs/contracts/*.md` 与允许修改的 2~3 个源码/测试文件
 3. 刷新本文件：更新 `collaboration/task-board.json` 后运行 `./.venv/Scripts/python.exe scripts/build-active-context.py`

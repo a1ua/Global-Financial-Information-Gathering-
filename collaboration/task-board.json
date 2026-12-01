@@ -1,7 +1,7 @@
 {
   "version": "3.0",
   "updated_at": "2026-11-30",
-  "status_note": "Batch53 accepted after QA-B53 Round-1 PASS with 0 blocking defects (949 run, 945 passed, 4 Windows symlink skips, 0 failed; RPT-02 dual-template render, degradation & atomic archive landed and advanced to in_progress; publish sheet collaboration/codex/PUBLISH-B53-task.md). Ready to push Batch53 and advance next batch.",
+  "status_note": "Batch54 accepted after QA-B54 Round-2 PASS (979 run, 975 passed, 4 Windows symlink skips, 0 failed; REV-01 evaluation protocol & immutable frozen prediction ledger landed and advanced to in_progress; publish sheet collaboration/codex/PUBLISH-B54-task.md). Ready to push Batch54 and advance REV-02 or next batch.",
   "tasks": [
     {
       "id": "ENG-01",
@@ -500,7 +500,7 @@
         "tests/review/test_protocol.py",
         "docs/review-protocol.md"
       ],
-      "status": "planned",
+      "status": "in_progress",
       "estimate_hours": [
         5,
         8
@@ -511,9 +511,13 @@
         "价格起点严格晚于校验提交成功的committed_at",
         "缺字段拒收，历史更正追加"
       ],
-      "progress_note": "Batch25 synthetic receipt-based session planning accepted. Actual session, price and production evaluation contracts remain pending.",
+      "progress_note": "Batch25 synthetic receipt-based session planning accepted. Batch54 accepted after QA-B54 Round-2 PASS (979 run, 975 passed, 4 Windows symlink skips, 0 failed): froze formal docs/review-protocol.md & docs/contracts/rev01-protocol-predictions-v0.1.md, implemented review/protocol.py (5 strict bidirectional contracts + R04 strict opens_at > committed_at window planner) & review/predictions.py (append-only review-predictions.db schema 1 with UPDATE/DELETE/INSERT triggers, two-phase commit sealing, context-locked non-forking correction chains, and strictly read-only verifier), plus zero-env CLIs freeze-evaluation-protocol / commit-prediction / verify-prediction-ledger. Authorized real market calendar, price feeds, and downstream REV-02 AR/CAR evaluation remain pending for G4.",
       "evidence": [
-        "docs/verification/batch-25.md"
+        "docs/verification/batch-25.md",
+        "docs/review-protocol.md",
+        "docs/contracts/rev01-protocol-predictions-v0.1.md",
+        "docs/development-status-plan-20261130-batch54.md",
+        "docs/verification/batch-54-review.md"
       ]
     },
     {
@@ -3954,6 +3958,74 @@
       "evidence": [
         "tests/test_batch53_rpt02_qa.py",
         "docs/verification/batch-53-review.md"
+      ]
+    }
+  ],
+  "batch54_work_packages": [
+    {
+      "id": "B54-DESIGN",
+      "owner": "antigravity_lead",
+      "depends_on": [
+        "QA-B53"
+      ],
+      "status": "done",
+      "write_paths": [
+        "docs/review-protocol.md",
+        "docs/contracts/rev01-protocol-predictions-v0.1.md",
+        "collaboration/codex/B54-REV01-PROTOCOL-PREDICTIONS-task.md",
+        "collaboration/task-board.json",
+        "docs/ACTIVE_CONTEXT.md"
+      ],
+      "acceptance": "Freeze REV-01 review protocol (docs/review-protocol.md) and technical contract (rev01-protocol-predictions-v0.1.md covering evaluation-protocol/0.1, evaluation-session-calendar/0.1, frozen-prediction/0.1, evaluation-window-plan/0.1, prediction-ledger-verification/0.1, R04 strict opens_at > committed_at anti-lookahead, append-only SQLite ledger with locked correction context, zero-env CLI) and Codex task sheet",
+      "evidence": [
+        "docs/review-protocol.md",
+        "docs/contracts/rev01-protocol-predictions-v0.1.md",
+        "collaboration/codex/B54-REV01-PROTOCOL-PREDICTIONS-task.md"
+      ]
+    },
+    {
+      "id": "B54-REV01-PROTOCOL-PREDICTIONS",
+      "owner": "codex_dev",
+      "depends_on": [
+        "B54-DESIGN"
+      ],
+      "status": "done",
+      "write_paths": [
+        "src/market_intel/review/__init__.py",
+        "src/market_intel/review/protocol.py",
+        "src/market_intel/review/predictions.py",
+        "src/market_intel/cli.py",
+        "tests/review/__init__.py",
+        "tests/review/test_protocol.py",
+        "docs/development-status-plan-20261130-batch54.md",
+        "collaboration/task-board.json",
+        "docs/ACTIVE_CONTEXT.md"
+      ],
+      "acceptance": "Implement pure REV-01 protocol & prediction validators, R04 strict post-commit window planner, append-only SQLite review-predictions.db ledger with UPDATE/DELETE triggers & context-locked correction chains, strictly read-only ledger verifier, pure-Python zero-env CLIs freeze-evaluation-protocol / commit-prediction / verify-prediction-ledger, and comprehensive offline tests",
+      "evidence": [
+        "collaboration/codex/B54-REV01-PROTOCOL-PREDICTIONS-task.md",
+        "collaboration/codex/B54-FIX-task.md",
+        "docs/development-status-plan-20261130-batch54.md",
+        "docs/verification/batch-54-review.md",
+        "Offline developer targeted regression: 42 run, 42 passed, 0 skips, 0 failures or errors (3.211 s, exit 0). Full scripts/dev.ps1 test: 964 run, 960 passed, 4 Windows symlink skips, 0 failures or errors (299.335 s, exit 0). All 15 Batch54 tests passed. Model credential removed and real network requests: 0.",
+        "Round-1 DEFECT-B54-01 fixed: three original QA methods now pass. Offline targeted regression including QA-B54: 57 run, 57 passed, 0 skips, 0 failures or errors (9.025 s, exit 0). Full scripts/dev.ps1 test: 979 run, 975 passed, 4 Windows symlink skips, 0 failures or errors (299.531 s, exit 0). All 13 QA-B54 and 17 Batch54 developer cases passed. Model credential removed and real network requests: 0."
+      ]
+    },
+    {
+      "id": "QA-B54",
+      "owner": "independent_qa",
+      "depends_on": [
+        "B54-REV01-PROTOCOL-PREDICTIONS"
+      ],
+      "status": "done",
+      "write_paths": [
+        "tests/test_batch54_rev01_qa.py",
+        "docs/verification/batch-54-review.md"
+      ],
+      "acceptance": "Independent adversarial QA review of Codex Batch54 REV-01 implementation (all 5 contract bidirectional invariants, R04 strict opens_at > committed_at & boundary equality, SQLite append_only trigger & DDL tamper detection, idempotency/conflict/fork/cycle/clock-regression rejection, zero-env CLI, WAL/NTFS junction/UNC safety) and full offline regression verification",
+      "evidence": [
+        "tests/test_batch54_rev01_qa.py",
+        "docs/verification/batch-54-review.md"
       ]
     }
   ]
