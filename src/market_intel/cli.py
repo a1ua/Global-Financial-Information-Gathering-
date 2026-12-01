@@ -72,6 +72,8 @@ from .ops.external_gates import (
     preflight_external_gates,
     render_external_gate_evidence_markdown,
 )
+from .review.calculate import evaluate_and_record_prediction, verify_review_results_ledger
+from .review.maturity import build_maturity_queue, build_review_market_snapshot
 from .review.predictions import commit_frozen_prediction, verify_prediction_ledger
 from .review.protocol import build_evaluation_protocol
 from .llm.batch import run_mock_candidates
@@ -552,13 +554,12 @@ def _dual_report_command(command, argv):
     return 2 if result.get("status") == "blocked_by_citation_gate" else 0
 
 
-def _read_review_input(value, *, review_dir=None):
+def _read_review_input(value, *, review_dir=None, limit=1024 * 1024):
     path = _safe_path(value)
     if review_dir is not None and (path.is_relative_to(review_dir) or review_dir.is_relative_to(path)):
         raise ValueError
     if not path.is_file():
         raise ValueError
-    limit = 1024 * 1024
     with path.open("rb") as stream:
         data = stream.read(limit + 1)
     if len(data) > limit:
@@ -624,6 +625,90 @@ def _review_protocol_command(command, argv):
     return 0
 
 
+_REVIEW_EVALUATION_COMMANDS = {
+    "freeze-market-snapshot": (
+        ("input",), (), "--input FILE", "review_market_snapshot_invalid",
+    ),
+    "build-maturity-queue": (
+        ("review-dir", "as-of"), ("snapshots",),
+        "--review-dir DIR --as-of UTC_Z [--snapshots FILE]", "maturity_queue_invalid",
+    ),
+    "evaluate-prediction": (
+        ("review-dir", "prediction-id", "as-of", "review-result-id"),
+        ("target-snapshot", "benchmark-snapshot", "evaluation-kind", "supersedes", "calculated-at"),
+        "--review-dir DIR --prediction-id ID --as-of UTC_Z --review-result-id ID "
+        "[--target-snapshot FILE] [--benchmark-snapshot FILE] "
+        "[--evaluation-kind first_evaluation|revision_recalculation] [--supersedes ID] [--calculated-at UTC_Z]",
+        "review_evaluation_invalid",
+    ),
+    "verify-review-results-ledger": (
+        ("review-dir",), (), "--review-dir DIR", "review_results_ledger_invalid",
+    ),
+}
+
+
+def _review_evaluation_command(command, argv):
+    required, optional, usage, reason = _REVIEW_EVALUATION_COMMANDS[command]
+    allowed = set(required + optional)
+    values = {}
+    show_help = False
+    try:
+        arguments = iter(argv)
+        for flag in arguments:
+            if flag in {"-h", "--help"}:
+                show_help = True
+                continue
+            name, equals, value = flag.partition("=")
+            key = name[2:]
+            if not name.startswith("--") or key not in allowed or key in values:
+                raise ValueError
+            if not equals:
+                value = next(arguments, "")
+                if value.startswith("-"):
+                    raise ValueError
+            if not value:
+                raise ValueError
+            values[key] = value
+        if show_help:
+            print(f"usage: market-intel {command} {usage}")
+            return 0
+        if not set(required) <= values.keys():
+            raise ValueError
+        if command == "freeze-market-snapshot":
+            result = build_review_market_snapshot(_read_review_input(values["input"]))
+        else:
+            review_dir = _safe_path(values["review-dir"])
+            if command == "build-maturity-queue":
+                snapshots = (_read_review_input(values["snapshots"], review_dir=review_dir, limit=2 * 1024 * 1024)
+                             if "snapshots" in values else None)
+                if "snapshots" in values and type(snapshots) is not list:
+                    raise ValueError
+                result = build_maturity_queue(review_dir, as_of=values["as-of"], snapshots=snapshots)
+            elif command == "evaluate-prediction":
+                snapshots = {}
+                for flag in ("target-snapshot", "benchmark-snapshot"):
+                    if flag in values:
+                        snapshot = _read_review_input(values[flag], review_dir=review_dir)
+                        if type(snapshot) is not dict:
+                            raise ValueError
+                        snapshots[flag.replace("-", "_")] = snapshot
+                result = evaluate_and_record_prediction(
+                    review_dir, values["prediction-id"], as_of=values["as-of"],
+                    review_result_id=values["review-result-id"],
+                    evaluation_kind=values.get("evaluation-kind", "first_evaluation"),
+                    supersedes_review_result_id=values.get("supersedes"), calculated_at=values.get("calculated-at"),
+                    **snapshots,
+                )
+            else:
+                result = verify_review_results_ledger(review_dir)
+        output = canonical_json(result)
+    except (TypeError, ValueError, OSError, RecursionError, sqlite3.Error):
+        print(json.dumps({"status": "failed", "error_type": "ValueError", "reason": reason}), file=sys.stderr)
+        return 1
+    print(output)
+    return 2 if result.get("status") == "pending_not_recorded" else 0
+
+
 def main(argv=None):
     arguments = sys.argv[1:] if argv is None else argv
     command = next(iter(arguments), None)
@@ -639,6 +724,8 @@ def main(argv=None):
         return _dual_report_command(command, arguments[1:])
     if command in {"freeze-evaluation-protocol", "commit-prediction", "verify-prediction-ledger"}:
         return _review_protocol_command(command, arguments[1:])
+    if command in _REVIEW_EVALUATION_COMMANDS:
+        return _review_evaluation_command(command, arguments[1:])
     parser = argparse.ArgumentParser(description="Evidence-first market intelligence; bounded source capture and recovery")
     conflict_command = next(iter(arguments), None) == "inspect-session-brief-conflicts"
     audit_command = next(iter(arguments), None) == "ops-workspace-audit"

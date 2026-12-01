@@ -1,7 +1,7 @@
 {
   "version": "3.0",
-  "updated_at": "2026-11-30",
-  "status_note": "Batch54 accepted after QA-B54 Round-2 PASS (979 run, 975 passed, 4 Windows symlink skips, 0 failed; REV-01 evaluation protocol & immutable frozen prediction ledger landed and advanced to in_progress; publish sheet collaboration/codex/PUBLISH-B54-task.md). Ready to push Batch54 and advance REV-02 or next batch.",
+  "updated_at": "2026-12-01",
+  "status_note": "Batch55 accepted after QA-B55 Round-1 PASS (85 targeted passed; 1022 full run, 1018 passed, 4 existing Windows symlink permission skips, 0 failures or errors). REV-02 maturity queue, exact Fraction AR/CAR and immutable review-results ledger delivered. Publish sheet collaboration/codex/PUBLISH-B55-task.md.",
   "tasks": [
     {
       "id": "ENG-01",
@@ -533,7 +533,7 @@
         "tests/review/test_calculate.py",
         "tests/review/test_maturity.py"
       ],
-      "status": "planned",
+      "status": "in_progress",
       "estimate_hours": [
         3,
         5
@@ -544,9 +544,12 @@
         "未成熟不评分，缺失不当作零收益",
         "同快照、协议与算法版本重算数值一致"
       ],
-      "progress_note": "Batch26 synthetic close-gated two-leg AR/CAR calculation accepted; real maturity queue, source data and evaluation remain planned.",
+      "progress_note": "Batch26 synthetic close-gated two-leg AR/CAR calculation accepted. Batch55 accepted after QA-B55 Round-1 PASS with 0 blocking defects (85 targeted pass; 1022 full run, 1018 passed, 4 Windows symlink skips, 0 failed): froze docs/contracts/rev02-maturity-ar-car-v0.1.md, implemented review/maturity.py (review-market-snapshot/0.1, maturity-queue-entry/0.1, maturity-queue/0.1, R05 strict excluded > unavailable > pending > eligible precedence without zero-fill, single-tx read-only anti-lookahead queue) & review/calculate.py (exact Fraction 8-decimal AR/CAR for open-close & close-close, benchmark_relative & absolute_return, unrounded integer bps hit rules, append-only review-results.db schema 1 with UPDATE/DELETE/INSERT triggers, R06 first_evaluation & revision_recalculation chain, pre-Tx1 zero-write guards, and strictly read-only independent recomputation verifier), plus pure-Python zero-env CLIs freeze-market-snapshot / build-maturity-queue / evaluate-prediction / verify-review-results-ledger. Authorized real market feeds and real-data G4 evaluation remain pending.",
       "evidence": [
-        "docs/verification/batch-26.md"
+        "docs/verification/batch-26.md",
+        "docs/contracts/rev02-maturity-ar-car-v0.1.md",
+        "docs/development-status-plan-20261201-batch55.md",
+        "docs/verification/batch-55-review.md"
       ]
     },
     {
@@ -4026,6 +4029,72 @@
       "evidence": [
         "tests/test_batch54_rev01_qa.py",
         "docs/verification/batch-54-review.md"
+      ]
+    }
+  ],
+  "batch55_work_packages": [
+    {
+      "id": "B55-DESIGN",
+      "owner": "antigravity_lead",
+      "depends_on": [
+        "QA-B54"
+      ],
+      "status": "done",
+      "write_paths": [
+        "docs/contracts/rev02-maturity-ar-car-v0.1.md",
+        "collaboration/codex/B55-REV02-MATURITY-CALCULATE-task.md",
+        "collaboration/task-board.json",
+        "docs/ACTIVE_CONTEXT.md"
+      ],
+      "acceptance": "Freeze REV-02 technical contract (rev02-maturity-ar-car-v0.1.md covering review-market-snapshot/0.1, maturity-queue-entry/0.1, maturity-queue/0.1, review-result/0.1, review-evaluation-outcome/0.1, review-results-ledger-verification/0.1, R05 strict maturity precedence without zero-fill, exact Fraction 8-decimal AR/CAR & integer bps hit rules, R06 append-only review-results.db with triggers & independent recomputation verification, pre-Tx1 validation, zero-env CLI) and Codex task sheet with Step 0 PUBLISH-B54 check",
+      "evidence": [
+        "docs/contracts/rev02-maturity-ar-car-v0.1.md",
+        "collaboration/codex/B55-REV02-MATURITY-CALCULATE-task.md"
+      ]
+    },
+    {
+      "id": "B55-REV02-MATURITY-CALCULATE",
+      "owner": "codex_dev",
+      "depends_on": [
+        "B55-DESIGN"
+      ],
+      "status": "done",
+      "write_paths": [
+        "src/market_intel/review/maturity.py",
+        "src/market_intel/review/calculate.py",
+        "src/market_intel/cli.py",
+        "tests/review/test_maturity.py",
+        "tests/review/test_calculate.py",
+        "docs/development-status-plan-20261201-batch55.md",
+        "collaboration/task-board.json",
+        "docs/ACTIVE_CONTEXT.md"
+      ],
+      "acceptance": "Step 0 verify/push Batch54 per PUBLISH-B54-task.md whitelist if not yet pushed; implement REV-02 maturity queue & snapshot contracts (maturity.py), exact Fraction AR/CAR & integer bps hit calculator plus append-only review-results.db R06 ledger and strictly read-only recomputation verifier (calculate.py), pure-Python zero-env CLIs freeze-market-snapshot / build-maturity-queue / evaluate-prediction / verify-review-results-ledger, and comprehensive offline tests",
+      "evidence": [
+        "collaboration/codex/B55-REV02-MATURITY-CALCULATE-task.md",
+        "docs/development-status-plan-20261201-batch55.md",
+        "docs/verification/batch-55-review.md",
+        "Step 0: GitHub main verified at published Batch54 cf5067156ffa10d7daf344edab8a3856b7f98f32.",
+        "Final developer targeted offline regression: 73 run, 73 passed, 0 skips, 0 failures, 0 errors (11.492 s, exit 0); out/batch55-final-targeted.log.",
+        "Final scripts/dev.ps1 test on published Batch54 plus Batch55 source and tests: 1010 run, 1006 passed, 4 Windows symlink permission skips, 0 failures, 0 errors (347.282 s, exit 0); out/batch55-final-full.log. 31 Batch55 developer tests passed.",
+        "Accepted after independent QA-B55 Round-1 PASS with 0 blocking defects: 85 targeted pass (18.474 s, exit 0); full scripts/dev.ps1 test 1022 run, 1018 passed, 4 Windows symlink permission skips, 0 failures, 0 errors (301.090 s, exit 0)."
+      ]
+    },
+    {
+      "id": "QA-B55",
+      "owner": "independent_qa",
+      "depends_on": [
+        "B55-REV02-MATURITY-CALCULATE"
+      ],
+      "status": "done",
+      "write_paths": [
+        "tests/test_batch55_rev02_qa.py",
+        "docs/verification/batch-55-review.md"
+      ],
+      "acceptance": "Independent adversarial QA review of Codex Batch55 REV-02 implementation (all 5 contract bidirectional invariants, R05 pending/eligible/unavailable/excluded separation without zero-fill, exact Fraction AR/CAR open-close & close-close & bps hit boundaries, R06 immutable first_evaluation & revision_recalculation append-only ledger/triggers/pre-Tx1 checks, read-only recomputation tamper detection, zero-env CLI, WAL/NTFS junction/UNC safety) and full offline regression verification",
+      "evidence": [
+        "tests/test_batch55_rev02_qa.py",
+        "docs/verification/batch-55-review.md"
       ]
     }
   ]

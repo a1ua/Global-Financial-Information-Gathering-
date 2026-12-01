@@ -5,10 +5,10 @@
 
 ## 1. 基线快照
 
-- **更新时间**：`2026-11-30`
-- **任务统计**：已完成 `10` / 进行中 `6` / 待开发 `9` / 已取消 `1`
-- **最新状态**：Batch54 accepted after QA-B54 Round-2 PASS (979 run, 975 passed, 4 Windows symlink skips, 0 failed; REV-01 evaluation protocol & immutable frozen prediction ledger landed and advanced to in_progress; publish sheet collaboration/codex/PUBLISH-B54-task.md). Ready to push Batch54 and advance REV-02 or next batch.
-- **最新交接**：`docs/development-status-plan-20261130-batch54.md`
+- **更新时间**：`2026-12-01`
+- **任务统计**：已完成 `10` / 进行中 `7` / 待开发 `8` / 已取消 `1`
+- **最新状态**：Batch55 accepted after QA-B55 Round-1 PASS (85 targeted passed; 1022 full run, 1018 passed, 4 existing Windows symlink permission skips, 0 failures or errors). REV-02 maturity queue, exact Fraction AR/CAR and immutable review-results ledger delivered. Publish sheet collaboration/codex/PUBLISH-B55-task.md.
+- **最新交接**：`docs/development-status-plan-20261201-batch55.md`
 - **闸门状态**：`G0`: passed_local | `G1`: partial | `G2`: partial | `G3`: not_accepted | `G4`: not_started | `G5`: not_started
 
 ## 2. 当前进行中任务（优先推进）
@@ -43,6 +43,11 @@
 - 可写路径：`src/market_intel/review/protocol.py`, `src/market_intel/review/predictions.py`, `tests/review/test_protocol.py`, `docs/review-protocol.md`
 - 当前进展：Batch25 synthetic receipt-based session planning accepted. Batch54 accepted after QA-B54 Round-2 PASS (979 run, 975 passed, 4 Windows symlink skips, 0 failed): froze formal docs/review-protocol.md & docs/contracts/rev01-protocol-predictions-v0.1.md, implemented review/protocol.py (5 strict bidirectional contracts + R04 strict opens_at > committed_at window planner) & review/predictions.py (append-only review-predictions.db schema 1 with UPDATE/DELETE/INSERT triggers, two-phase commit sealing, context-locked non-forking correction chains, and strictly read-only verifier), plus zero-env CLIs freeze-evaluation-protocol / commit-prediction / verify-prediction-ledger. Authorized real market calendar, price feeds, and downstream REV-02 AR/CAR evaluation remain pending for G4.
 
+### `REV-02` 实现成熟队列与AR/CAR核对
+- 负责人：`data-review-agent` | 闸门：`G4` | 依赖：`REV-01`
+- 可写路径：`src/market_intel/review/calculate.py`, `src/market_intel/review/maturity.py`, `tests/review/test_calculate.py`, `tests/review/test_maturity.py`
+- 当前进展：Batch26 synthetic close-gated two-leg AR/CAR calculation accepted. Batch55 accepted after QA-B55 Round-1 PASS with 0 blocking defects (85 targeted pass; 1022 full run, 1018 passed, 4 Windows symlink skips, 0 failed): froze docs/contracts/rev02-maturity-ar-car-v0.1.md, implemented review/maturity.py (review-market-snapshot/0.1, maturity-queue-entry/0.1, maturity-queue/0.1, R05 strict excluded > unavailable > pending > eligible precedence without zero-fill, single-tx read-only anti-lookahead queue) & review/calculate.py (exact Fraction 8-decimal AR/CAR for open-close & close-close, benchmark_relative & absolute_return, unrounded integer bps hit rules, append-only review-results.db schema 1 with UPDATE/DELETE/INSERT triggers, R06 first_evaluation & revision_recalculation chain, pre-Tx1 zero-write guards, and strictly read-only independent recomputation verifier), plus pure-Python zero-env CLIs freeze-market-snapshot / build-maturity-queue / evaluate-prediction / verify-review-results-ledger. Authorized real market feeds and real-data G4 evaluation remain pending.
+
 ## 3. 待开发任务队列
 
 **等待前置依赖**：
@@ -51,7 +56,6 @@
 | :--- | :--- | :--- | :--- |
 | `MKT-02` | 实现行情与日历的版本化同步 | `G4` | `MKT-01` |
 | `NLP-03` | 实现规则聚类、歧义裁决与冲突保留 | `G4` | `NLP-02` |
-| `REV-02` | 实现成熟队列与AR/CAR核对 | `G4` | `REV-01` |
 | `REV-03` | 实现周度样本与结果报告 | `G4` | `REV-02` |
 | `OPS-01` | 实现调度、锁与漏跑恢复 | `G3` | `RPT-02` |
 | `QA-01` | 独立集成、故障与时间边界回归 | `G5` | `OPS-01`, `REV-03` |
@@ -59,14 +63,14 @@
 | `WB-02` | WorkBuddy时间与收益黑盒复核 | `G4` | `REV-02` |
 | `WB-03` | WorkBuddy报告阅读与证据抽检 | `G3` | `RPT-02` |
 
-## 4. 最近批次收尾（`batch54_work_packages`）
+## 4. 最近批次收尾（`batch55_work_packages`）
 
-- `B54-DESIGN`（`done` / `antigravity_lead`）：`docs/review-protocol.md`, `docs/contracts/rev01-protocol-predictions-v0.1.md`, `collaboration/codex/B54-REV01-PROTOCOL-PREDICTIONS-task.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
-- `B54-REV01-PROTOCOL-PREDICTIONS`（`done` / `codex_dev`）：`src/market_intel/review/__init__.py`, `src/market_intel/review/protocol.py`, `src/market_intel/review/predictions.py`, `src/market_intel/cli.py`, `tests/review/__init__.py`, `tests/review/test_protocol.py`, `docs/development-status-plan-20261130-batch54.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
-- `QA-B54`（`done` / `independent_qa`）：`tests/test_batch54_rev01_qa.py`, `docs/verification/batch-54-review.md`
+- `B55-DESIGN`（`done` / `antigravity_lead`）：`docs/contracts/rev02-maturity-ar-car-v0.1.md`, `collaboration/codex/B55-REV02-MATURITY-CALCULATE-task.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
+- `B55-REV02-MATURITY-CALCULATE`（`done` / `codex_dev`）：`src/market_intel/review/maturity.py`, `src/market_intel/review/calculate.py`, `src/market_intel/cli.py`, `tests/review/test_maturity.py`, `tests/review/test_calculate.py`, `docs/development-status-plan-20261201-batch55.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
+- `QA-B55`（`done` / `independent_qa`）：`tests/test_batch55_rev02_qa.py`, `docs/verification/batch-55-review.md`
 
 ## 5. 新会话最小启动清单
 
-1. 必读：`AGENTS.md` + 本文件 `docs/ACTIVE_CONTEXT.md` + `docs/development-status-plan-20261130-batch54.md`
+1. 必读：`AGENTS.md` + 本文件 `docs/ACTIVE_CONTEXT.md` + `docs/development-status-plan-20261201-batch55.md`
 2. 按需读：本轮任务对应的 `docs/contracts/*.md` 与允许修改的 2~3 个源码/测试文件
 3. 刷新本文件：更新 `collaboration/task-board.json` 后运行 `./.venv/Scripts/python.exe scripts/build-active-context.py`
