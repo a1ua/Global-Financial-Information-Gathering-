@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Description>Dry-run Windows Task Scheduler template for market_intel post_market (Asia/Shanghai 16:30). Not auto-installed; configure MARKET_INTEL_PYTHON before explicit manual import.</Description>
+    <URI>\market_intel\market_intel_post_market</URI>
+  </RegistrationInfo>
+  <Triggers>
+    <CalendarTrigger>
+      <StartBoundary>2026-11-24T16:30:00</StartBoundary>
+      <Enabled>false</Enabled>
+      <ScheduleByWeek>
+        <DaysOfWeek>
+          <Monday />
+          <Tuesday />
+          <Wednesday />
+          <Thursday />
+          <Friday />
+        </DaysOfWeek>
+        <WeeksInterval>1</WeeksInterval>
+      </ScheduleByWeek>
+    </CalendarTrigger>
+  </Triggers>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <ExecutionTimeLimit>PT15M</ExecutionTimeLimit>
+    <Enabled>false</Enabled>
+  </Settings>
+  <Actions Context="Author">
+    <Exec>
+      <Command>%MARKET_INTEL_PYTHON%</Command>
+      <Arguments>-X utf8 -m market_intel ops-status --workspace data/live</Arguments>
+    </Exec>
+  </Actions>
+</Task>

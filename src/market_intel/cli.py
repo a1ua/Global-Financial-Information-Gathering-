@@ -804,6 +804,156 @@ def _weekly_review_command(command, argv):
     return 0
 
 
+_OPS01_COMMANDS = {
+    "ops-run-dual-brief": (
+        ("workspace", "archive-dir", "job", "session-date", "cutoff", "run-id", "report-id"),
+        ("scheduled-for", "display-timezone", "market-data-as-of", "supersedes", "ttl-seconds", "now", "lock-id",
+         "replay-dir", "extraction-result", "support-review"),
+        ("include-synthetic", "retrospective-catchup", "no-recover-expired", "simulate-network-failure"),
+        "--workspace DIR --archive-dir DIR --job pre_market|post_market --session-date YYYY-MM-DD "
+        "--cutoff UTC_Z --run-id ID --report-id ID [--scheduled-for UTC_Z] [--display-timezone IANA] "
+        "[--market-data-as-of UTC_Z] [--supersedes ID] [--include-synthetic] [--retrospective-catchup] "
+        "[--ttl-seconds N] [--now UTC_Z] [--lock-id ID] [--no-recover-expired] [--simulate-network-failure] "
+        "[--replay-dir DIR --extraction-result FILE [--support-review FILE]]",
+        "ops_job_invalid",
+    ),
+    "ops-status-report": (
+        ("workspace",), ("now", "session-dates", "calendar-file", "display-timezone", "pre-market", "post-market",
+                          "format"), (),
+        "--workspace DIR [--now UTC_Z] [--session-dates DATES | --calendar-file FILE] "
+        "[--display-timezone IANA] [--pre-market HH:MM] [--post-market HH:MM] [--format json|markdown]",
+        "ops_status_invalid",
+    ),
+    "ops-windows-templates": (
+        ("action", "dir"), ("workspace-rel", "archive-rel", "pre-market", "post-market"), (),
+        "--action export|verify --dir DIR [--workspace-rel PATH] [--archive-rel PATH] "
+        "[--pre-market HH:MM] [--post-market HH:MM]",
+        "ops_templates_invalid",
+    ),
+}
+
+
+def _ops01_parse(argv, required, optional, switches):
+    allowed = set(required + optional + switches)
+    values = {}
+    show_help = False
+    arguments = iter(argv)
+    for argument in arguments:
+        if type(argument) is not str:
+            raise ValueError
+        if argument in {"--help", "-h"}:
+            if show_help:
+                raise ValueError
+            show_help = True
+            continue
+        name, equals, value = argument.partition("=")
+        key = name[2:]
+        if not name.startswith("--") or key not in allowed or key in values:
+            raise ValueError
+        if key in switches:
+            if equals:
+                raise ValueError
+            values[key] = True
+            continue
+        if not equals:
+            value = next(arguments, "")
+        if type(value) is not str or not value or (not equals and value.startswith("-")):
+            raise ValueError
+        values[key] = value
+    if not show_help and not set(required) <= values.keys():
+        raise ValueError
+    return values, show_help
+
+
+def _ops01_job_command(values):
+    from .ops.jobs import run_locked_dual_brief_job
+
+    ttl = values.get("ttl-seconds", "900")
+    if not ttl.isascii() or not ttl.isdecimal() or len(ttl) > 5:
+        raise ValueError
+    result = run_locked_dual_brief_job(
+        values["workspace"], values["archive-dir"], job_name=values["job"],
+        market_session_date=values["session-date"], cutoff=values["cutoff"],
+        run_id=values["run-id"], report_id=values["report-id"],
+        scheduled_for=values.get("scheduled-for"),
+        display_timezone=values.get("display-timezone", "Asia/Shanghai"),
+        market_data_as_of=values.get("market-data-as-of"), supersedes_report_id=values.get("supersedes"),
+        include_synthetic="include-synthetic" in values,
+        retrospective_catchup="retrospective-catchup" in values,
+        ttl_seconds=int(ttl), now_utc=values.get("now"), lock_id=values.get("lock-id"),
+        recover_expired="no-recover-expired" not in values,
+        simulate_network_failure="simulate-network-failure" in values,
+        replay_dir=values.get("replay-dir"), result_path=values.get("extraction-result"),
+        support_review_path=values.get("support-review"),
+    )
+    status = result["status"]
+    if status in {"succeeded", "degraded"}:
+        code = 0
+    elif status in {"skipped_locked", "blocked_by_citation_gate"}:
+        code = 2
+    else:
+        code = 1
+    return canonical_json(result) + "\n", code
+
+
+def _ops01_status_command(values):
+    from .ops.status import build_ops_status_report, render_ops_status_markdown
+
+    output_format = values.get("format", "json")
+    if output_format not in {"json", "markdown"} or {"session-dates", "calendar-file"} <= values.keys():
+        raise ValueError
+    workspace = _safe_path(values["workspace"])
+    scheduled = None
+    if "calendar-file" in values:
+        scheduled = _read_review_input(values["calendar-file"], review_dir=workspace, limit=1024 * 1024)
+        if type(scheduled) not in (list, dict):
+            raise ValueError
+    elif "session-dates" in values:
+        scheduled = values["session-dates"].split(",")
+    result = build_ops_status_report(
+        workspace, now_utc=values.get("now"), scheduled_dates=scheduled,
+        display_timezone=values.get("display-timezone", "Asia/Shanghai"),
+        pre_market_local=values.get("pre-market", "08:30"), post_market_local=values.get("post-market", "16:30"),
+    )
+    return (render_ops_status_markdown(result) if output_format == "markdown" else canonical_json(result) + "\n"), 0
+
+
+def _ops01_templates_command(values):
+    from .ops.jobs import export_windows_task_templates, verify_windows_task_templates
+
+    if values["action"] == "export":
+        result = export_windows_task_templates(
+            values["dir"], workspace_rel=values.get("workspace-rel", "data/live"),
+            archive_rel=values.get("archive-rel", "out/dual-reports"),
+            pre_market_local=values.get("pre-market", "08:30"), post_market_local=values.get("post-market", "16:30"),
+        )
+    elif values["action"] == "verify" and set(values) == {"action", "dir"}:
+        result = verify_windows_task_templates(values["dir"])
+    else:
+        raise ValueError
+    return canonical_json(result) + "\n", 0
+
+
+def _ops01_command(command, argv):
+    required, optional, switches, usage, reason = _OPS01_COMMANDS[command]
+    handlers = {
+        "ops-run-dual-brief": _ops01_job_command,
+        "ops-status-report": _ops01_status_command,
+        "ops-windows-templates": _ops01_templates_command,
+    }
+    try:
+        values, show_help = _ops01_parse(argv, required, optional, switches)
+        if show_help:
+            print(f"usage: market-intel {command} {usage}")
+            return 0
+        output, exit_code = handlers[command](values)
+    except (TypeError, ValueError, OSError, RecursionError, ModelError, sqlite3.Error):
+        print(json.dumps({"status": "failed", "error_type": "ValueError", "reason": reason}), file=sys.stderr)
+        return 1
+    print(output, end="")
+    return exit_code
+
+
 def main(argv=None):
     arguments = sys.argv[1:] if argv is None else argv
     command = next(iter(arguments), None)
@@ -823,6 +973,8 @@ def main(argv=None):
         return _review_evaluation_command(command, arguments[1:])
     if command in _WEEKLY_REVIEW_COMMANDS:
         return _weekly_review_command(command, arguments[1:])
+    if command in _OPS01_COMMANDS:
+        return _ops01_command(command, arguments[1:])
     parser = argparse.ArgumentParser(description="Evidence-first market intelligence; bounded source capture and recovery")
     conflict_command = next(iter(arguments), None) == "inspect-session-brief-conflicts"
     audit_command = next(iter(arguments), None) == "ops-workspace-audit"

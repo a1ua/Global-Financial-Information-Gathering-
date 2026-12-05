@@ -5,10 +5,10 @@
 
 ## 1. 基线快照
 
-- **更新时间**：`2026-12-01`
-- **任务统计**：已完成 `10` / 进行中 `8` / 待开发 `7` / 已取消 `1`
-- **最新状态**：Batch56 accepted after QA-B56 Round-1 PASS (109 targeted passed; 1053 full run, 1049 passed, 4 existing Windows symlink permission skips, 0 failures or errors). REV-03 weekly summaries, dual-template publishing, and read-only archive verification delivered. Publish sheet collaboration/codex/PUBLISH-B56-task.md.
-- **最新交接**：`docs/development-status-plan-20261201-batch56.md`
+- **更新时间**：`2026-12-05`
+- **任务统计**：已完成 `10` / 进行中 `9` / 待开发 `6` / 已取消 `1`
+- **最新状态**：Batch57 accepted after QA-B57 Round-2 PASS (106 targeted passed; 1062 full run, 1058 passed, 4 existing Windows symlink permission skips, 0 failures or errors). OPS-01 locked dual-report jobs, read-only status, disabled Windows templates and PowerShell 5.1 -File fix delivered. Publish sheet collaboration/codex/PUBLISH-B57-task.md.
+- **最新交接**：`docs/development-status-plan-20261201-batch57.md`
 - **闸门状态**：`G0`: passed_local | `G1`: partial | `G2`: partial | `G3`: not_accepted | `G4`: not_started | `G5`: not_started
 
 ## 2. 当前进行中任务（优先推进）
@@ -53,6 +53,11 @@
 - 可写路径：`src/market_intel/review/summary.py`, `tests/review/test_summary.py`, `docs/review-samples/`
 - 当前进展：Batch27-29 synthetic weekly summary/replay/markdown accepted. Batch56 accepted after QA-B56 Round-1 PASS with 0 blocking defects (109 targeted pass; 1053 full run, 1049 passed, 4 existing Windows symlink skips, 0 failed): froze docs/contracts/rev03-weekly-summary-v0.1.md, implemented review/summary.py (weekly-review-summary/0.1, weekly-review-manifest/0.1, weekly-review-verification/0.1, strict R07 union-deduplicated independent_event_families, zero cross-protocol mixing by evaluation_protocol_sha256, exact Fraction R-7 linear-interpolated CAR quantiles & integer bps rates with null zero-denominators, anti-lookahead R06 latest_as_of/first_evaluation_only selection & superseded-family handling, mandatory non-causality/non-validity/uncalibrated-confidence disclosures, sanitized deterministic HTML & Markdown renderers, atomic non-overwriting publisher, and strictly read-only rerender & dual-ledger verifier), generated & verified clearly-synthetic sample archive docs/review-samples/synthetic-weekly-review-demo/, and added pure-Python zero-env CLIs summarize-weekly-review / publish-weekly-review / verify-weekly-review. Authorized real market feeds and real-data G4 weekly evaluation remain pending.
 
+### `OPS-01` 实现调度、锁与漏跑恢复
+- 负责人：`coordinator` | 闸门：`G3` | 依赖：`RPT-02`, `SRC-03`
+- 可写路径：`src/market_intel/ops/jobs.py`, `src/market_intel/ops/status.py`, `scripts/windows/`, `tests/ops/test_jobs.py`, `docs/operations.md`
+- 当前进展：Batch41/46/48 offline lock/journal/recovery planner, guarded session runner & workspace health audit accepted. Batch57 accepted after QA-B57 Round-2 PASS with 0 remaining defects (B57-QA-01 fixed; 106 targeted pass; 1062 full run, 1058 passed, 4 existing Windows symlink skips, 0 failed): froze docs/contracts/ops01-jobs-status-v0.1.md, implemented ops/jobs.py (lock-guarded RPT-01/RPT-02 dual-brief job orchestrator with pre-lock zero-dirty guards, duplicate trigger/corrupt lock/stale-lock archival/citation-blocked/network-failure/runtime-failure/retrospective-catchup honesty & deterministic Windows template bundle export/verify), ops/status.py (strictly read-only ops-status-report/0.1 & sanitized Markdown renderer), verified disabled dry-run scripts/windows/ templates (compatible with Windows PowerShell 5.1 -File), docs/operations.md runbook, and 3 pure-Python zero-env CLIs (ops-run-dual-brief / ops-status-report / ops-windows-templates). Real Windows Task Scheduler registration and 7-trading-day observation remain pending for G3/QA-02.
+
 ## 3. 待开发任务队列
 
 **等待前置依赖**：
@@ -61,20 +66,19 @@
 | :--- | :--- | :--- | :--- |
 | `MKT-02` | 实现行情与日历的版本化同步 | `G4` | `MKT-01` |
 | `NLP-03` | 实现规则聚类、歧义裁决与冲突保留 | `G4` | `NLP-02` |
-| `OPS-01` | 实现调度、锁与漏跑恢复 | `G3` | `RPT-02` |
 | `QA-01` | 独立集成、故障与时间边界回归 | `G5` | `OPS-01`, `REV-03` |
 | `QA-02` | 运行观察、手册与最终交付验收 | `G5` | `QA-01` |
 | `WB-02` | WorkBuddy时间与收益黑盒复核 | `G4` | `REV-02` |
 | `WB-03` | WorkBuddy报告阅读与证据抽检 | `G3` | `RPT-02` |
 
-## 4. 最近批次收尾（`batch56_work_packages`）
+## 4. 最近批次收尾（`batch57_work_packages`）
 
-- `B56-DESIGN`（`done` / `antigravity_lead`）：`docs/contracts/rev03-weekly-summary-v0.1.md`, `collaboration/codex/B56-REV03-WEEKLY-SUMMARY-task.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
-- `B56-REV03-WEEKLY-SUMMARY`（`done` / `codex_dev`）：`src/market_intel/review/summary.py`, `src/market_intel/cli.py`, `tests/review/test_summary.py`, `docs/review-samples/synthetic-weekly-review-demo/`, `docs/development-status-plan-20261201-batch56.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
-- `QA-B56`（`done` / `independent_qa`）：`tests/test_batch56_rev03_qa.py`, `docs/verification/batch-56-review.md`
+- `B57-DESIGN`（`done` / `antigravity_lead`）：`docs/contracts/ops01-jobs-status-v0.1.md`, `collaboration/codex/B57-OPS01-JOBS-STATUS-WINDOWS-task.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
+- `B57-OPS01-JOBS-STATUS-WINDOWS`（`done` / `codex_dev`）：`src/market_intel/ops/jobs.py`, `src/market_intel/ops/status.py`, `scripts/windows/`, `docs/operations.md`, `src/market_intel/cli.py`, `tests/ops/test_jobs.py`, `docs/development-status-plan-20261201-batch57.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
+- `QA-B57`（`done` / `independent_qa`）：`tests/test_batch57_ops01_qa.py`, `docs/verification/batch-57-review.md`
 
 ## 5. 新会话最小启动清单
 
-1. 必读：`AGENTS.md` + 本文件 `docs/ACTIVE_CONTEXT.md` + `docs/development-status-plan-20261201-batch56.md`
+1. 必读：`AGENTS.md` + 本文件 `docs/ACTIVE_CONTEXT.md` + `docs/development-status-plan-20261201-batch57.md`
 2. 按需读：本轮任务对应的 `docs/contracts/*.md` 与允许修改的 2~3 个源码/测试文件
 3. 刷新本文件：更新 `collaboration/task-board.json` 后运行 `./.venv/Scripts/python.exe scripts/build-active-context.py`

@@ -1,7 +1,7 @@
 {
   "version": "3.0",
-  "updated_at": "2026-12-01",
-  "status_note": "Batch56 accepted after QA-B56 Round-1 PASS (109 targeted passed; 1053 full run, 1049 passed, 4 existing Windows symlink permission skips, 0 failures or errors). REV-03 weekly summaries, dual-template publishing, and read-only archive verification delivered. Publish sheet collaboration/codex/PUBLISH-B56-task.md.",
+  "updated_at": "2026-12-05",
+  "status_note": "Batch57 accepted after QA-B57 Round-2 PASS (106 targeted passed; 1062 full run, 1058 passed, 4 existing Windows symlink permission skips, 0 failures or errors). OPS-01 locked dual-report jobs, read-only status, disabled Windows templates and PowerShell 5.1 -File fix delivered. Publish sheet collaboration/codex/PUBLISH-B57-task.md.",
   "tasks": [
     {
       "id": "ENG-01",
@@ -601,7 +601,7 @@
         "tests/ops/test_jobs.py",
         "docs/operations.md"
       ],
-      "status": "planned",
+      "status": "in_progress",
       "estimate_hours": [
         4,
         6
@@ -611,6 +611,15 @@
         "提供可检查的Windows任务模板",
         "重复触发、进程退出及过期锁行为明确",
         "离线与断网缺口有记录，不能静默报告成功"
+      ],
+      "progress_note": "Batch41/46/48 offline lock/journal/recovery planner, guarded session runner & workspace health audit accepted. Batch57 accepted after QA-B57 Round-2 PASS with 0 remaining defects (B57-QA-01 fixed; 106 targeted pass; 1062 full run, 1058 passed, 4 existing Windows symlink skips, 0 failed): froze docs/contracts/ops01-jobs-status-v0.1.md, implemented ops/jobs.py (lock-guarded RPT-01/RPT-02 dual-brief job orchestrator with pre-lock zero-dirty guards, duplicate trigger/corrupt lock/stale-lock archival/citation-blocked/network-failure/runtime-failure/retrospective-catchup honesty & deterministic Windows template bundle export/verify), ops/status.py (strictly read-only ops-status-report/0.1 & sanitized Markdown renderer), verified disabled dry-run scripts/windows/ templates (compatible with Windows PowerShell 5.1 -File), docs/operations.md runbook, and 3 pure-Python zero-env CLIs (ops-run-dual-brief / ops-status-report / ops-windows-templates). Real Windows Task Scheduler registration and 7-trading-day observation remain pending for G3/QA-02.",
+      "evidence": [
+        "docs/contracts/ops-schedule-v0.1.md",
+        "docs/contracts/ops01-jobs-status-v0.1.md",
+        "docs/operations.md",
+        "scripts/windows/manifest.json",
+        "docs/development-status-plan-20261201-batch57.md",
+        "docs/verification/batch-57-review.md"
       ]
     },
     {
@@ -4165,6 +4174,80 @@
       "evidence": [
         "tests/test_batch56_rev03_qa.py",
         "docs/verification/batch-56-review.md"
+      ]
+    }
+  ],
+  "batch57_work_packages": [
+    {
+      "id": "B57-DESIGN",
+      "owner": "antigravity_lead",
+      "depends_on": [
+        "QA-B56"
+      ],
+      "status": "done",
+      "write_paths": [
+        "docs/contracts/ops01-jobs-status-v0.1.md",
+        "collaboration/codex/B57-OPS01-JOBS-STATUS-WINDOWS-task.md",
+        "collaboration/task-board.json",
+        "docs/ACTIVE_CONTEXT.md"
+      ],
+      "acceptance": "Freeze OPS-01 contract (ops01-jobs-status-v0.1.md covering ops-dual-job-result/0.1, ops-status-report/0.1, ops-windows-template-bundle/0.1, lock-guarded RPT-01/RPT-02 dual-brief job orchestrator with pre-lock checks & honest failure/skip recording, strictly read-only status report & Markdown renderer, non-auto-installing Windows task template bundle export/verify, operations runbook & zero-env CLI) and Codex task sheet with Step 0 PUBLISH-B56 15-file push check",
+      "evidence": [
+        "docs/contracts/ops01-jobs-status-v0.1.md",
+        "collaboration/codex/B57-OPS01-JOBS-STATUS-WINDOWS-task.md"
+      ]
+    },
+    {
+      "id": "B57-OPS01-JOBS-STATUS-WINDOWS",
+      "owner": "codex_dev",
+      "depends_on": [
+        "B57-DESIGN"
+      ],
+      "status": "done",
+      "write_paths": [
+        "src/market_intel/ops/jobs.py",
+        "src/market_intel/ops/status.py",
+        "scripts/windows/",
+        "docs/operations.md",
+        "src/market_intel/cli.py",
+        "tests/ops/test_jobs.py",
+        "docs/development-status-plan-20261201-batch57.md",
+        "collaboration/task-board.json",
+        "docs/ACTIVE_CONTEXT.md"
+      ],
+      "acceptance": "Step 0 verify/push Batch56 per PUBLISH-B56-task.md 15-file whitelist if not yet pushed; implement lock-guarded RPT-01/RPT-02 dual-brief orchestrator & Windows template bundle export/verify (ops/jobs.py), strictly read-only ops status report & Markdown renderer (ops/status.py), verified default scripts/windows/ templates (disabled, dry-run, zero credentials), docs/operations.md runbook, pure-Python zero-env CLIs ops-run-dual-brief / ops-status-report / ops-windows-templates, and comprehensive offline tests",
+      "evidence": [
+        "collaboration/codex/B57-OPS01-JOBS-STATUS-WINDOWS-task.md",
+        "collaboration/codex/B57-FIX-task.md",
+        "docs/development-status-plan-20261201-batch57.md",
+        "docs/verification/batch-57-review.md",
+        "Step 0: Batch56 published with exact 15-path allowlist; remote main verified at 3cc4463fa7eff9c1a85d9e4a6dcdabeba3ed21e8.",
+        "Offline targeted regression: 95 run, 95 passed, 0 skips/failures/errors (82.699 s, exit 0); out/batch57-final-targeted.log. All 23 Batch57 tests passed.",
+        "Full scripts/dev.ps1 test on published Batch56 plus Batch57 implementation, tests and templates: 1053 run, 1049 passed, 4 existing Windows symlink permission skips, 0 failures/errors (386.292 s, exit 0); out/batch57-final-full.log.",
+        "QA-B57 Round-1 FAIL: 1 blocking defect B57-QA-01 (PowerShell 5.1 -File param() default Join-Path $PSScriptRoot crash in run-job.ps1 & install-tasks.ps1); minimal fix dispatched via collaboration/codex/B57-FIX-task.md.",
+        "B57-QA-01 reproduced: 1 test method, 2 PowerShell 5.1 -File subtest failures (4.596 s, exit 1); out/batch57-fix-repro.log.",
+        "B57-QA-01 fixed: both templates resolve omitted RepositoryRoot in the script body and reject explicit blank values. Five files verified byte-for-byte; protected paths including both XML files unchanged; out/batch57-fix-template-verification.log.",
+        "Fixed test_08 and two new PowerShell -File tests: 3 run, 3 passed (12.309 s, exit 0); out/batch57-fix-file-smoke.log.",
+        "Fix targeted regression including QA-B57: 106 run, 106 passed, 0 skips/failures/errors (89.698 s, exit 0); out/batch57-fix-targeted.log.",
+        "Fix full offline regression: 1062 run, 1058 passed, 4 existing Windows symlink permission skips, 0 failures/errors (356.383 s, exit 0); out/batch57-fix-full.log.",
+        "Accepted after independent QA-B57 Round-2 PASS with 0 remaining defects: 106 targeted pass (81.387 s, exit 0); full scripts/dev.ps1 test 1062 run, 1058 passed, 4 existing Windows symlink permission skips, 0 failures/errors (310.908 s, exit 0)."
+      ]
+    },
+    {
+      "id": "QA-B57",
+      "owner": "independent_qa",
+      "depends_on": [
+        "B57-OPS01-JOBS-STATUS-WINDOWS"
+      ],
+      "status": "done",
+      "write_paths": [
+        "tests/test_batch57_ops01_qa.py",
+        "docs/verification/batch-57-review.md"
+      ],
+      "acceptance": "Independent adversarial QA review of Codex Batch57 OPS-01 implementation (all 3 contract bidirectional invariants, pre-lock zero-dirty guards, duplicate trigger/corrupt lock/stale-lock archival/citation-blocked/network-failure/runtime-failure/catchup honesty, strictly read-only status & Markdown escaping, scripts/windows/ byte-identical template verification & zero credentials/auto-install, zero-env CLI exit codes 0/2/1, NTFS junction/UNC safety) and full offline regression verification",
+      "evidence": [
+        "tests/test_batch57_ops01_qa.py",
+        "docs/verification/batch-57-review.md"
       ]
     }
   ]
