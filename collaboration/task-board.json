@@ -1,7 +1,7 @@
 {
   "version": "3.0",
   "updated_at": "2026-12-05",
-  "status_note": "Batch58 accepted after QA-B58 Round-1 PASS with 0 defects (69 targeted pass; 1082 full run, 1078 passed, 4 existing Windows symlink skips, 0 failed; NLP-03 rule clustering, adjudication, progression & conflict preservation, NLP-02 extraction_overlay integration, immutable cluster-snapshots.db ledger & FP/FN evaluation landed and advanced to in_progress; publish sheet collaboration/codex/PUBLISH-B58-task.md). Ready to push Batch58 over Batch57 816e2b432ec5bbdb51bcaa8dfa45bf20dbbaf28e and advance MKT-02 or live drill.",
+  "status_note": "Batch59 accepted after QA-B59 Round-1 PASS with 0 defects (60 targeted pass; 1093 full run, 1089 passed, 4 existing Windows symlink skips, 0 failed; MKT-02 versioned trading calendar with holiday/DST/early-close support, exact Fraction OHLC quality gate, Tushare offline bridge, append-only market-sync.db ledger with 4-table triggers/revision chains/anti-retroactive snapshot freezing/read-only preflight, direct REV-01/02/03 export & 7 zero-env CLIs landed and advanced to in_progress; publish sheet collaboration/codex/PUBLISH-B59-task.md). All offline business modules across G0-G4 are now code-complete and QA-verified; ready to push Batch59 over Batch58 f607c868d46d5b0c9b8d153638ab5fb312afca79 and advance controlled data/live end-to-end drill, authorized market data intake, and QA-01/QA-02.",
   "tasks": [
     {
       "id": "ENG-01",
@@ -299,7 +299,7 @@
         "tests/market/",
         "tests/fixtures/market/"
       ],
-      "status": "planned",
+      "status": "in_progress",
       "estimate_hours": [
         5,
         8
@@ -310,10 +310,13 @@
         "缺失、异常价格与公司行动触发明确状态",
         "修订新增版本，旧快照仍可查询"
       ],
-      "progress_note": "Batch23 synthetic in-memory as-of selection and exact revision replay accepted. Production persistence, synchronization and source activation await MKT-01. Batch24 self-contained synthetic replay artifact and CLI verification accepted; production synchronization remains planned.",
+      "progress_note": "Batch23-24 synthetic in-memory replay accepted. Batch59 accepted after QA-B59 Round-1 PASS with 0 defects (60 targeted pass; 1093 full run, 1089 passed, 4 existing Windows symlink skips, 0 failed): froze docs/contracts/mkt02-market-sync-v0.1.md, implemented src/market_intel/market/{__init__,calendar,quality,ledger}.py (holiday/DST spring-forward & fall-back gap/fold rejection & early-close versioned calendar exporting evaluation-session-calendar/0.1, exact Fraction 7-code hard quarantine & 5-code quality issue gate + unrounded price_jump_warning + Tushare offline sample bridge, append-only market-sync.db schema 1 with 4-table UPDATE/DELETE/INSERT triggers, Pre-Tx1 zero-dirty guards, linear calendar & observation revision chains, anti-retroactive snapshot contamination guard, immutable frozen review-market-snapshot/0.1 archive & strict read-only preflight, direct REV-01/02/03 integration) and 7 pure-Python zero-env CLIs (build-market-calendar / commit-market-calendar / audit-market-sync-batch / commit-market-sync-batch / export-market-snapshot / freeze-market-sync-snapshot / verify-market-ledger). Authorized real market data and calendar provider activation remain pending MKT-01 for G4.",
       "evidence": [
         "docs/verification/batch-23.md",
-        "docs/verification/batch-24.md"
+        "docs/verification/batch-24.md",
+        "docs/contracts/mkt02-market-sync-v0.1.md",
+        "docs/development-status-plan-20261205-batch59.md",
+        "docs/verification/batch-59-review.md"
       ]
     },
     {
@@ -4315,6 +4318,74 @@
       "evidence": [
         "tests/test_batch58_nlp03_qa.py",
         "docs/verification/batch-58-review.md"
+      ]
+    }
+  ],
+  "batch59_work_packages": [
+    {
+      "id": "B59-DESIGN",
+      "owner": "antigravity_lead",
+      "depends_on": [
+        "QA-B58"
+      ],
+      "status": "done",
+      "write_paths": [
+        "docs/contracts/mkt02-market-sync-v0.1.md",
+        "collaboration/codex/B59-MKT02-MARKET-SYNC-task.md",
+        "collaboration/task-board.json",
+        "docs/ACTIVE_CONTEXT.md"
+      ],
+      "acceptance": "Freeze MKT-02 contract (mkt02-market-sync-v0.1.md covering market-calendar-spec/0.1, market-calendar-version/0.1, market-sync-batch/0.1, market-quality-report/0.1, market-snapshot-request/0.1, calendar/sync/snapshot records & market-ledger-verification/0.1; holiday/DST/early-close calendar compilation & evaluation-session-calendar/0.1 export; exact Fraction OHLC quality checks & Tushare offline bridge; append-only market-sync.db schema 1 with 4-table triggers, linear revision chains, anti-retroactive snapshot guard & read-only preflight; direct review-market-snapshot/0.1 export for REV-01/02/03; and 7 pure-Python zero-env CLIs) and Codex task sheet with Step 0 PUBLISH-B58 11-file push check",
+      "evidence": [
+        "docs/contracts/mkt02-market-sync-v0.1.md",
+        "collaboration/codex/B59-MKT02-MARKET-SYNC-task.md"
+      ]
+    },
+    {
+      "id": "B59-MKT02-MARKET-SYNC",
+      "owner": "codex_dev",
+      "depends_on": [
+        "B59-DESIGN"
+      ],
+      "status": "done",
+      "write_paths": [
+        "src/market_intel/market/__init__.py",
+        "src/market_intel/market/calendar.py",
+        "src/market_intel/market/quality.py",
+        "src/market_intel/market/ledger.py",
+        "src/market_intel/cli.py",
+        "tests/fixtures/market/",
+        "tests/market/test_mkt02_market_sync.py",
+        "docs/development-status-plan-20261205-batch59.md",
+        "collaboration/task-board.json",
+        "docs/ACTIVE_CONTEXT.md"
+      ],
+      "acceptance": "Step 0 verify/push Batch58 per PUBLISH-B58-task.md 11-file whitelist if not yet pushed; keep all existing contracts/adapters/review modules byte-for-byte untouched and implement src/market_intel/market/{__init__,calendar,quality,ledger}.py, 7 pure-Python zero-env CLIs in cli.py, clearly-synthetic offline fixtures in tests/fixtures/market/, and comprehensive offline tests covering holiday/DST/early-close, quality anomalies & corporate actions, vendor revision append-only history, REV-01/02/03 integration, SQLite triggers/read-only preflight/NTFS junction safety, and zero-env CLI",
+      "evidence": [
+        "collaboration/codex/B59-MKT02-MARKET-SYNC-task.md",
+        "docs/development-status-plan-20261205-batch59.md",
+        "docs/verification/batch-59-review.md",
+        "Step 0: remote main Batch58 verified at f607c868d46d5b0c9b8d153638ab5fb312afca79.",
+        "Developer offline targeted regression: 49 run, 49 passed, 0 skips/failures/errors (38.099 s, exit 0); out/batch59-targeted.log. All 13 Batch59 developer tests passed.",
+        "Developer full scripts/dev.ps1 test: 1082 run, 1078 passed, 4 existing Windows symlink permission skips, 0 failures/errors (382.725 s, exit 0); out/batch59-full.log.",
+        "Accepted after independent QA-B59 Round-1 PASS with 0 defects: 60 targeted pass (36.334 s, exit 0); full scripts/dev.ps1 test 1093 run, 1089 passed, 4 existing Windows symlink permission skips, 0 failures/errors (345.184 s, exit 0)."
+      ]
+    },
+    {
+      "id": "QA-B59",
+      "owner": "independent_qa",
+      "depends_on": [
+        "B59-MKT02-MARKET-SYNC"
+      ],
+      "status": "done",
+      "write_paths": [
+        "tests/test_batch59_mkt02_qa.py",
+        "docs/verification/batch-59-review.md"
+      ],
+      "acceptance": "Independent adversarial QA review of Codex Batch59 MKT-02 implementation (all contract bidirectional invariants, holiday/DST spring-forward & fall-back gap/fold rejection & early-close parity, exact Fraction price/move quality gate & corporate action handling, append-only market-sync.db 4-table triggers/pre-Tx1 zero-dirty/anti-retroactive snapshot guard/read-only preflight, vendor revision replay without mutating frozen snapshots, REV-01/02/03 end-to-end compatibility, zero-env CLI, WAL/NTFS junction/UNC safety) and full offline regression verification",
+      "evidence": [
+        "tests/test_batch59_mkt02_qa.py",
+        "docs/verification/batch-59-review.md"
       ]
     }
   ]

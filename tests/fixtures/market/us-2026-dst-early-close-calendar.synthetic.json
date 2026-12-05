@@ -1,0 +1,46 @@
+{
+  "schema_version": "market-calendar-spec/0.1",
+  "calendar_snapshot_id": "synthetic_us_2026_dst_v1",
+  "supersedes_calendar_snapshot_id": null,
+  "exchange": "US",
+  "timezone": "America/New_York",
+  "is_synthetic": true,
+  "start_date": "2026-03-06",
+  "end_date": "2026-11-30",
+  "regular_open_local": "09:30:00",
+  "regular_close_local": "16:00:00",
+  "holidays": [
+    {
+      "date": "2026-04-03",
+      "reason": "Synthetic holiday for the offline schedule fixture"
+    },
+    {
+      "date": "2026-05-25",
+      "reason": "Synthetic holiday for the offline schedule fixture"
+    },
+    {
+      "date": "2026-06-19",
+      "reason": "Synthetic holiday for the offline schedule fixture"
+    },
+    {
+      "date": "2026-07-03",
+      "reason": "Synthetic holiday for the offline schedule fixture"
+    },
+    {
+      "date": "2026-09-07",
+      "reason": "Synthetic holiday for the offline schedule fixture"
+    },
+    {
+      "date": "2026-11-26",
+      "reason": "Synthetic holiday for the offline schedule fixture"
+    }
+  ],
+  "early_closes": [
+    {
+      "date": "2026-11-27",
+      "open_local": "09:30:00",
+      "close_local": "13:00:00",
+      "reason": "Synthetic early close for the offline schedule fixture"
+    }
+  ]
+}

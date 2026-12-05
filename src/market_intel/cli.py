@@ -1040,6 +1040,110 @@ def _cluster_command(command, argv):
     return 0
 
 
+_MARKET_SYNC_COMMANDS = {
+    "build-market-calendar": (
+        (), ("spec", "market-dir", "calendar-snapshot-id"), ("export-evaluation-calendar",),
+        "(--spec FILE | --market-dir DIR --calendar-snapshot-id ID) [--export-evaluation-calendar]",
+        "market_calendar_invalid",
+    ),
+    "commit-market-calendar": (
+        ("market-dir", "calendar"), (), (), "--market-dir DIR --calendar FILE", "market_calendar_commit_invalid",
+    ),
+    "audit-market-sync-batch": (
+        ("calendar", "batch"), ("max-daily-move-bps",), (), "--calendar FILE --batch FILE [--max-daily-move-bps N]",
+        "market_quality_audit_invalid",
+    ),
+    "commit-market-sync-batch": (
+        ("market-dir", "batch"), ("max-daily-move-bps",), (), "--market-dir DIR --batch FILE [--max-daily-move-bps N]",
+        "market_sync_commit_invalid",
+    ),
+    "export-market-snapshot": (
+        ("market-dir",), ("snapshot-id", "request"), (), "--market-dir DIR (--snapshot-id ID | --request FILE)",
+        "market_snapshot_export_invalid",
+    ),
+    "freeze-market-sync-snapshot": (
+        ("market-dir", "request"), (), (), "--market-dir DIR --request FILE", "market_snapshot_freeze_invalid",
+    ),
+    "verify-market-ledger": (
+        ("market-dir",), (), (), "--market-dir DIR", "market_ledger_invalid",
+    ),
+}
+
+
+def _market_sync_command(command, argv):
+    from .market import (
+        audit_market_sync_batch,
+        build_market_calendar_version,
+        build_market_snapshot_from_ledger,
+        commit_market_calendar,
+        commit_market_sync_batch,
+        export_evaluation_session_calendar,
+        freeze_market_snapshot_from_ledger,
+        read_frozen_market_snapshot,
+        read_market_calendar,
+        verify_market_ledger,
+    )
+
+    required, optional, switches, usage, reason = _MARKET_SYNC_COMMANDS[command]
+    try:
+        values, show_help = _ops01_parse(argv, required, optional, switches)
+        if show_help:
+            print(f"usage: market-intel {command} {usage}")
+            return 0
+        directory = _safe_path(values["market-dir"]) if "market-dir" in values else None
+        file_keys = values.keys() & {"spec", "calendar", "batch", "request"}
+        paths = {name: _safe_path(values[name]) for name in file_keys}
+        if len(set(paths.values())) != len(paths):
+            raise ValueError
+
+        def read(name):
+            return _read_review_input(paths[name], review_dir=directory, limit=2 * 1024 * 1024)
+
+        threshold = values.get("max-daily-move-bps", "5000")
+        if re.fullmatch(r"[0-9]+", threshold) is None:
+            raise ValueError
+        max_move = int(threshold)
+        if not 1 <= max_move <= 100000:
+            raise ValueError
+
+        if command == "build-market-calendar":
+            source = values.keys() - {"export-evaluation-calendar"}
+            if source == {"spec"}:
+                result = build_market_calendar_version(read("spec"))
+            elif source == {"market-dir", "calendar-snapshot-id"}:
+                result = read_market_calendar(directory, values["calendar-snapshot-id"])
+            else:
+                raise ValueError
+            if "export-evaluation-calendar" in values:
+                result = export_evaluation_session_calendar(result)
+        elif command == "commit-market-calendar":
+            result = commit_market_calendar(directory, read("calendar"))
+        elif command == "audit-market-sync-batch":
+            result = audit_market_sync_batch(read("calendar"), read("batch"), max_daily_move_bps=max_move)
+        elif command == "commit-market-sync-batch":
+            result = commit_market_sync_batch(directory, read("batch"), max_daily_move_bps=max_move)
+        elif command == "export-market-snapshot":
+            source = values.keys() - {"market-dir"}
+            if source == {"request"}:
+                result = build_market_snapshot_from_ledger(directory, read("request"))
+            elif source == {"snapshot-id"}:
+                result = read_frozen_market_snapshot(directory, values["snapshot-id"])
+            else:
+                raise ValueError
+        elif command == "freeze-market-sync-snapshot":
+            result = freeze_market_snapshot_from_ledger(directory, read("request"))
+        else:
+            result = verify_market_ledger(directory)
+        if result is None:
+            raise ValueError
+        output = canonical_json(result)
+    except (TypeError, ValueError, OSError, RuntimeError, OverflowError, sqlite3.Error):
+        print(json.dumps({"status": "failed", "error_type": "ValueError", "reason": reason}), file=sys.stderr)
+        return 1
+    print(output)
+    return 2 if command == "audit-market-sync-batch" and not result["commit_eligible"] else 0
+
+
 def main(argv=None):
     arguments = sys.argv[1:] if argv is None else argv
     command = next(iter(arguments), None)
@@ -1063,6 +1167,8 @@ def main(argv=None):
         return _ops01_command(command, arguments[1:])
     if command in _CLUSTER_COMMANDS:
         return _cluster_command(command, arguments[1:])
+    if command in _MARKET_SYNC_COMMANDS:
+        return _market_sync_command(command, arguments[1:])
     parser = argparse.ArgumentParser(description="Evidence-first market intelligence; bounded source capture and recovery")
     conflict_command = next(iter(arguments), None) == "inspect-session-brief-conflicts"
     audit_command = next(iter(arguments), None) == "ops-workspace-audit"

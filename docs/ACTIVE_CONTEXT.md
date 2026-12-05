@@ -6,9 +6,9 @@
 ## 1. 基线快照
 
 - **更新时间**：`2026-12-05`
-- **任务统计**：已完成 `10` / 进行中 `10` / 待开发 `5` / 已取消 `1`
-- **最新状态**：Batch58 accepted after QA-B58 Round-1 PASS with 0 defects (69 targeted pass; 1082 full run, 1078 passed, 4 existing Windows symlink skips, 0 failed; NLP-03 rule clustering, adjudication, progression & conflict preservation, NLP-02 extraction_overlay integration, immutable cluster-snapshots.db ledger & FP/FN evaluation landed and advanced to in_progress; publish sheet collaboration/codex/PUBLISH-B58-task.md). Ready to push Batch58 over Batch57 816e2b432ec5bbdb51bcaa8dfa45bf20dbbaf28e and advance MKT-02 or live drill.
-- **最新交接**：`docs/development-status-plan-20261205-batch58.md`
+- **任务统计**：已完成 `10` / 进行中 `11` / 待开发 `4` / 已取消 `1`
+- **最新状态**：Batch59 accepted after QA-B59 Round-1 PASS with 0 defects (60 targeted pass; 1093 full run, 1089 passed, 4 existing Windows symlink skips, 0 failed; MKT-02 versioned trading calendar with holiday/DST/early-close support, exact Fraction OHLC quality gate, Tushare offline bridge, append-only market-sync.db ledger with 4-table triggers/revision chains/anti-retroactive snapshot freezing/read-only preflight, direct REV-01/02/03 export & 7 zero-env CLIs landed and advanced to in_progress; publish sheet collaboration/codex/PUBLISH-B59-task.md). All offline business modules across G0-G4 are now code-complete and QA-verified; ready to push Batch59 over Batch58 f607c868d46d5b0c9b8d153638ab5fb312afca79 and advance controlled data/live end-to-end drill, authorized market data intake, and QA-01/QA-02.
+- **最新交接**：`docs/development-status-plan-20261205-batch59.md`
 - **闸门状态**：`G0`: passed_local | `G1`: partial | `G2`: partial | `G3`: not_accepted | `G4`: not_started | `G5`: not_started
 
 ## 2. 当前进行中任务（优先推进）
@@ -17,6 +17,11 @@
 - 负责人：`data-review-agent` | 闸门：`G4` | 依赖：`ENG-03`
 - 可写路径：`docs/market/`, `config/instruments.yaml`, `config/calendars.yaml`, `tests/fixtures/market/`
 - 当前进展：Batch18 reviewed CSI/SSE source evidence and 2 historical OHLC rows, validated normalized OHLC against explicit sessions. Tushare index_daily documentation candidate; authorized direct sample, actual open/arrival semantics, historical session coverage, revisions and retention pending. Batch19 generated 242 SSE scheduled dates from official notices and linked OHLC audit. Actual session and authorized provider coverage still pending. Batch20 offline documented Tushare sample normalization and session audit accepted. Real sample not accessed. Batch21 offline file-to-coverage audit accepted; Antigravity reviewed synthetic edge cases; authorized real source pending. Batch22 validated SZSE plan and offline .SZ audit with non-interchangeable SSE/SZSE provenance. Authorized samples and actual sessions pending. Batch30 added opt-in offline scope diagnostics for SSE and SZSE sample audits. Authorized samples and actual sessions still pending. Batch33 compares exact OHLC values across two complete same-scope offline samples and binds both response hashes and the schedule snapshot.
+
+### `MKT-02` 实现行情与日历的版本化同步
+- 负责人：`data-review-agent` | 闸门：`G4` | 依赖：`MKT-01`, `ENG-04`
+- 可写路径：`src/market_intel/market/`, `tests/market/`, `tests/fixtures/market/`
+- 当前进展：Batch23-24 synthetic in-memory replay accepted. Batch59 accepted after QA-B59 Round-1 PASS with 0 defects (60 targeted pass; 1093 full run, 1089 passed, 4 existing Windows symlink skips, 0 failed): froze docs/contracts/mkt02-market-sync-v0.1.md, implemented src/market_intel/market/{__init__,calendar,quality,ledger}.py (holiday/DST spring-forward & fall-back gap/fold rejection & early-close versioned calendar exporting evaluation-session-calendar/0.1, exact Fraction 7-code hard quarantine & 5-code quality issue gate + unrounded price_jump_warning + Tushare offline sample bridge, append-only market-sync.db schema 1 with 4-table UPDATE/DELETE/INSERT triggers, Pre-Tx1 zero-dirty guards, linear calendar & observation revision chains, anti-retroactive snapshot contamination guard, immutable frozen review-market-snapshot/0.1 archive & strict read-only preflight, direct REV-01/02/03 integration) and 7 pure-Python zero-env CLIs (build-market-calendar / commit-market-calendar / audit-market-sync-batch / commit-market-sync-batch / export-market-snapshot / freeze-market-sync-snapshot / verify-market-ledger). Authorized real market data and calendar provider activation remain pending MKT-01 for G4.
 
 ### `NLP-01` 实现模型客户端、预算与缓存
 - 负责人：`model-report-agent` | 闸门：`G3` | 依赖：`ENG-03`
@@ -69,20 +74,19 @@
 
 | 任务 | 标题 | 闸门 | 未满足依赖 |
 | :--- | :--- | :--- | :--- |
-| `MKT-02` | 实现行情与日历的版本化同步 | `G4` | `MKT-01` |
 | `QA-01` | 独立集成、故障与时间边界回归 | `G5` | `OPS-01`, `REV-03` |
 | `QA-02` | 运行观察、手册与最终交付验收 | `G5` | `QA-01` |
 | `WB-02` | WorkBuddy时间与收益黑盒复核 | `G4` | `REV-02` |
 | `WB-03` | WorkBuddy报告阅读与证据抽检 | `G3` | `RPT-02` |
 
-## 4. 最近批次收尾（`batch58_work_packages`）
+## 4. 最近批次收尾（`batch59_work_packages`）
 
-- `B58-DESIGN`（`done` / `antigravity_lead`）：`docs/contracts/nlp03-cluster-conflict-v0.1.md`, `collaboration/codex/B58-NLP03-CLUSTER-CONFLICT-task.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
-- `B58-NLP03-CLUSTER-CONFLICT`（`done` / `codex_dev`）：`src/market_intel/pipeline/process/cluster.py`, `src/market_intel/cli.py`, `tests/clustering/test_nlp03_cluster.py`, `docs/development-status-plan-20261205-batch58.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
-- `QA-B58`（`done` / `independent_qa`）：`tests/test_batch58_nlp03_qa.py`, `docs/verification/batch-58-review.md`
+- `B59-DESIGN`（`done` / `antigravity_lead`）：`docs/contracts/mkt02-market-sync-v0.1.md`, `collaboration/codex/B59-MKT02-MARKET-SYNC-task.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
+- `B59-MKT02-MARKET-SYNC`（`done` / `codex_dev`）：`src/market_intel/market/__init__.py`, `src/market_intel/market/calendar.py`, `src/market_intel/market/quality.py`, `src/market_intel/market/ledger.py`, `src/market_intel/cli.py`, `tests/fixtures/market/`, `tests/market/test_mkt02_market_sync.py`, `docs/development-status-plan-20261205-batch59.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
+- `QA-B59`（`done` / `independent_qa`）：`tests/test_batch59_mkt02_qa.py`, `docs/verification/batch-59-review.md`
 
 ## 5. 新会话最小启动清单
 
-1. 必读：`AGENTS.md` + 本文件 `docs/ACTIVE_CONTEXT.md` + `docs/development-status-plan-20261205-batch58.md`
+1. 必读：`AGENTS.md` + 本文件 `docs/ACTIVE_CONTEXT.md` + `docs/development-status-plan-20261205-batch59.md`
 2. 按需读：本轮任务对应的 `docs/contracts/*.md` 与允许修改的 2~3 个源码/测试文件
 3. 刷新本文件：更新 `collaboration/task-board.json` 后运行 `./.venv/Scripts/python.exe scripts/build-active-context.py`

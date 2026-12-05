@@ -1,0 +1,23 @@
+{
+  "schema_version": "market-calendar-spec/0.1",
+  "calendar_snapshot_id": "synthetic_sse_2026_holiday_v1",
+  "supersedes_calendar_snapshot_id": null,
+  "exchange": "SSE",
+  "timezone": "Asia/Shanghai",
+  "is_synthetic": true,
+  "start_date": "2026-01-01",
+  "end_date": "2026-01-09",
+  "regular_open_local": "09:30:00",
+  "regular_close_local": "15:00:00",
+  "holidays": [
+    {
+      "date": "2026-01-01",
+      "reason": "Synthetic holiday for the offline schedule fixture"
+    },
+    {
+      "date": "2026-01-02",
+      "reason": "Synthetic holiday for the offline schedule fixture"
+    }
+  ],
+  "early_closes": []
+}
