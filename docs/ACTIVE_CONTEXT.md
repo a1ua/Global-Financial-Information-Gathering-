@@ -6,9 +6,9 @@
 ## 1. 基线快照
 
 - **更新时间**：`2026-12-05`
-- **任务统计**：已完成 `10` / 进行中 `9` / 待开发 `6` / 已取消 `1`
-- **最新状态**：Batch57 accepted after QA-B57 Round-2 PASS (106 targeted passed; 1062 full run, 1058 passed, 4 existing Windows symlink permission skips, 0 failures or errors). OPS-01 locked dual-report jobs, read-only status, disabled Windows templates and PowerShell 5.1 -File fix delivered. Publish sheet collaboration/codex/PUBLISH-B57-task.md.
-- **最新交接**：`docs/development-status-plan-20261201-batch57.md`
+- **任务统计**：已完成 `10` / 进行中 `10` / 待开发 `5` / 已取消 `1`
+- **最新状态**：Batch58 accepted after QA-B58 Round-1 PASS with 0 defects (69 targeted pass; 1082 full run, 1078 passed, 4 existing Windows symlink skips, 0 failed; NLP-03 rule clustering, adjudication, progression & conflict preservation, NLP-02 extraction_overlay integration, immutable cluster-snapshots.db ledger & FP/FN evaluation landed and advanced to in_progress; publish sheet collaboration/codex/PUBLISH-B58-task.md). Ready to push Batch58 over Batch57 816e2b432ec5bbdb51bcaa8dfa45bf20dbbaf28e and advance MKT-02 or live drill.
+- **最新交接**：`docs/development-status-plan-20261205-batch58.md`
 - **闸门状态**：`G0`: passed_local | `G1`: partial | `G2`: partial | `G3`: not_accepted | `G4`: not_started | `G5`: not_started
 
 ## 2. 当前进行中任务（优先推进）
@@ -27,6 +27,11 @@
 - 负责人：`model-report-agent` | 闸门：`G3` | 依赖：`NLP-01`, `SRC-03`
 - 可写路径：`src/market_intel/pipeline/process/extract.py`, `src/market_intel/pipeline/process/evidence.py`, `tests/process/`, `tests/evaluation/`
 - 当前进展：Batch34-39 accepted synthetic extraction validation and CLI evaluation with provenance/diagnostics. Batch50 accepted after QA-B50 Round-2 PASS (874 run, 870 passed, 4 Windows symlink skips, 0 failed): implemented frozen nlp02-extraction-runner-v0.1 contracts (extraction-proposal/0.1, extraction-run-result/0.1, extraction-run-verification/0.1), deterministic Unicode code-point quote & entity binding with 10 quarantine codes, metadata_only non-fabrication, default offline mock + explicit --live DeepSeek runner reusing the 10 CNY UTC ledger, sanitized Markdown renderer, and read-only verify-extraction-run CLI. Batch51 accepted after QA-B51 Round-2 PASS (898 run, 894 passed, 4 Windows symlink skips, 0 failed): implemented frozen nlp02-eval-support-review-v0.1 contracts, strictly read-only zero-env verify-support-review & evaluate-extraction-run CLIs with full-denominator integer bps scoring, tamper-bound human evidence-support review, and honest G3-NLP02 gate assessment (auto_closes_gate=false). Real-candidate --live extraction, independent human labeling, human support review, and human G3 signoff remain pending.
+
+### `NLP-03` 实现规则聚类、歧义裁决与冲突保留
+- 负责人：`model-report-agent` | 闸门：`G4` | 依赖：`NLP-02`
+- 可写路径：`src/market_intel/pipeline/process/cluster.py`, `tests/clustering/`
+- 当前进展：Batch42-45 synthetic cluster planner, pair evaluator, title-review coverage & adjudication accepted. Batch58 accepted after QA-B58 Round-1 PASS with 0 defects (69 targeted pass; 1082 full run, 1078 passed, 4 existing Windows symlink skips, 0 failed): froze docs/contracts/nlp03-cluster-conflict-v0.1.md, preserved Batch42-45 synthetic cluster functions byte-for-byte in pipeline/process/cluster.py and added formal NLP-03 contracts (event-cluster-snapshot/0.1, cluster-evaluation-report/0.1, cluster-snapshot-record/0.1, cluster-ledger-verification/0.1), code-first exact dedup with strict synthetic/real isolation, title/entity ambiguous candidate queue, anti-lookahead adjudication with fail-closed transitive contradiction check, progression history & unresolved conflict preservation, verified NLP-02 extraction_overlay ingestion & REV-01 handoff, exact Fraction integer bps separate FP/FN evaluation (null zero-denominators), append-only cluster-snapshots.db schema 1 with UPDATE/DELETE/INSERT triggers & read-only verifier, and 4 pure-Python zero-env CLIs (build-cluster-snapshot / commit-cluster-snapshot / verify-cluster-ledger / evaluate-cluster-snapshot). Real-source labeled FP/FN validation remains pending for G4.
 
 ### `RPT-01` 实现报告截点与引用检查
 - 负责人：`model-report-agent` | 闸门：`G3` | 依赖：`NLP-02`, `ENG-05`
@@ -65,20 +70,19 @@
 | 任务 | 标题 | 闸门 | 未满足依赖 |
 | :--- | :--- | :--- | :--- |
 | `MKT-02` | 实现行情与日历的版本化同步 | `G4` | `MKT-01` |
-| `NLP-03` | 实现规则聚类、歧义裁决与冲突保留 | `G4` | `NLP-02` |
 | `QA-01` | 独立集成、故障与时间边界回归 | `G5` | `OPS-01`, `REV-03` |
 | `QA-02` | 运行观察、手册与最终交付验收 | `G5` | `QA-01` |
 | `WB-02` | WorkBuddy时间与收益黑盒复核 | `G4` | `REV-02` |
 | `WB-03` | WorkBuddy报告阅读与证据抽检 | `G3` | `RPT-02` |
 
-## 4. 最近批次收尾（`batch57_work_packages`）
+## 4. 最近批次收尾（`batch58_work_packages`）
 
-- `B57-DESIGN`（`done` / `antigravity_lead`）：`docs/contracts/ops01-jobs-status-v0.1.md`, `collaboration/codex/B57-OPS01-JOBS-STATUS-WINDOWS-task.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
-- `B57-OPS01-JOBS-STATUS-WINDOWS`（`done` / `codex_dev`）：`src/market_intel/ops/jobs.py`, `src/market_intel/ops/status.py`, `scripts/windows/`, `docs/operations.md`, `src/market_intel/cli.py`, `tests/ops/test_jobs.py`, `docs/development-status-plan-20261201-batch57.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
-- `QA-B57`（`done` / `independent_qa`）：`tests/test_batch57_ops01_qa.py`, `docs/verification/batch-57-review.md`
+- `B58-DESIGN`（`done` / `antigravity_lead`）：`docs/contracts/nlp03-cluster-conflict-v0.1.md`, `collaboration/codex/B58-NLP03-CLUSTER-CONFLICT-task.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
+- `B58-NLP03-CLUSTER-CONFLICT`（`done` / `codex_dev`）：`src/market_intel/pipeline/process/cluster.py`, `src/market_intel/cli.py`, `tests/clustering/test_nlp03_cluster.py`, `docs/development-status-plan-20261205-batch58.md`, `collaboration/task-board.json`, `docs/ACTIVE_CONTEXT.md`
+- `QA-B58`（`done` / `independent_qa`）：`tests/test_batch58_nlp03_qa.py`, `docs/verification/batch-58-review.md`
 
 ## 5. 新会话最小启动清单
 
-1. 必读：`AGENTS.md` + 本文件 `docs/ACTIVE_CONTEXT.md` + `docs/development-status-plan-20261201-batch57.md`
+1. 必读：`AGENTS.md` + 本文件 `docs/ACTIVE_CONTEXT.md` + `docs/development-status-plan-20261205-batch58.md`
 2. 按需读：本轮任务对应的 `docs/contracts/*.md` 与允许修改的 2~3 个源码/测试文件
 3. 刷新本文件：更新 `collaboration/task-board.json` 后运行 `./.venv/Scripts/python.exe scripts/build-active-context.py`

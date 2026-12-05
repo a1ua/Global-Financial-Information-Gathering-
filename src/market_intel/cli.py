@@ -954,6 +954,92 @@ def _ops01_command(command, argv):
     return exit_code
 
 
+_CLUSTER_INPUT_LIMIT = 2 * 1024 * 1024
+_CLUSTER_COMMANDS = {
+    "build-cluster-snapshot": (
+        ("cutoff", "cluster-version-id"),
+        ("input", "replay-dir", "extraction-result", "supersedes", "adjudications"),
+        ("include-synthetic",),
+        "(--input FILE | --replay-dir DIR --extraction-result FILE) --cutoff UTC_Z "
+        "--cluster-version-id ID [--supersedes ID] [--adjudications FILE] [--include-synthetic]",
+        "cluster_snapshot_invalid",
+    ),
+    "commit-cluster-snapshot": (
+        ("cluster-dir", "snapshot"), (), (), "--cluster-dir DIR --snapshot FILE", "cluster_commit_invalid",
+    ),
+    "verify-cluster-ledger": (
+        ("cluster-dir",), (), (), "--cluster-dir DIR", "cluster_ledger_invalid",
+    ),
+    "evaluate-cluster-snapshot": (
+        ("snapshot", "labels"), (), (), "--snapshot FILE --labels FILE", "cluster_evaluation_invalid",
+    ),
+}
+
+
+def _cluster_command(command, argv):
+    from .pipeline.process.cluster import (
+        build_event_cluster_snapshot,
+        build_event_cluster_snapshot_from_extraction,
+        commit_cluster_snapshot,
+        evaluate_cluster_snapshot,
+        verify_cluster_snapshot_ledger,
+    )
+
+    required, optional, switches, usage, reason = _CLUSTER_COMMANDS[command]
+    try:
+        values, show_help = _ops01_parse(argv, required, optional, switches)
+        if show_help:
+            print(f"usage: market-intel {command} {usage}")
+            return 0
+        file_options = {"input", "extraction-result", "adjudications", "snapshot", "labels"}
+        paths = {name: _safe_path(values[name]) for name in values.keys() & file_options}
+        if len(set(paths.values())) != len(paths):
+            raise ValueError
+        for name in ("cluster-dir", "replay-dir"):
+            if name in values:
+                directory = _safe_path(values[name])
+                if any(path.is_relative_to(directory) or directory.is_relative_to(path) for path in paths.values()):
+                    raise ValueError
+                paths[name] = directory
+
+        def read(name):
+            return _read_review_input(paths[name], limit=_CLUSTER_INPUT_LIMIT)
+
+        if command == "build-cluster-snapshot":
+            has_bundles = "input" in paths
+            extraction_paths = paths.keys() & {"replay-dir", "extraction-result"}
+            if (has_bundles and extraction_paths) or (not has_bundles and len(extraction_paths) != 2):
+                raise ValueError
+            settings = {
+                "cutoff": values["cutoff"],
+                "cluster_version_id": values["cluster-version-id"],
+                "supersedes_cluster_version_id": values.get("supersedes"),
+                "include_synthetic": values.get("include-synthetic", False),
+            }
+            if "adjudications" in paths:
+                settings["adjudications"] = read("adjudications")
+                if type(settings["adjudications"]) is not list:
+                    raise ValueError
+            if has_bundles:
+                result = build_event_cluster_snapshot(read("input"), **settings)
+            else:
+                result = build_event_cluster_snapshot_from_extraction(
+                    paths["replay-dir"], paths["extraction-result"], **settings,
+                )
+        elif command == "commit-cluster-snapshot":
+            result = commit_cluster_snapshot(paths["cluster-dir"], read("snapshot"))
+        elif command == "verify-cluster-ledger":
+            result = verify_cluster_snapshot_ledger(paths["cluster-dir"])
+        else:
+            result = evaluate_cluster_snapshot(read("snapshot"), read("labels"))
+        output = canonical_json(result)
+    except (TypeError, ValueError, OSError, RuntimeError, sqlite3.Error):
+        print(json.dumps({"status": "failed", "error_type": "ValueError", "reason": reason}), file=sys.stderr)
+        return 1
+    print(output)
+    return 0
+
+
 def main(argv=None):
     arguments = sys.argv[1:] if argv is None else argv
     command = next(iter(arguments), None)
@@ -975,6 +1061,8 @@ def main(argv=None):
         return _weekly_review_command(command, arguments[1:])
     if command in _OPS01_COMMANDS:
         return _ops01_command(command, arguments[1:])
+    if command in _CLUSTER_COMMANDS:
+        return _cluster_command(command, arguments[1:])
     parser = argparse.ArgumentParser(description="Evidence-first market intelligence; bounded source capture and recovery")
     conflict_command = next(iter(arguments), None) == "inspect-session-brief-conflicts"
     audit_command = next(iter(arguments), None) == "ops-workspace-audit"

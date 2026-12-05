@@ -1,7 +1,7 @@
 {
   "version": "3.0",
   "updated_at": "2026-12-05",
-  "status_note": "Batch57 accepted after QA-B57 Round-2 PASS (106 targeted passed; 1062 full run, 1058 passed, 4 existing Windows symlink permission skips, 0 failures or errors). OPS-01 locked dual-report jobs, read-only status, disabled Windows templates and PowerShell 5.1 -File fix delivered. Publish sheet collaboration/codex/PUBLISH-B57-task.md.",
+  "status_note": "Batch58 accepted after QA-B58 Round-1 PASS with 0 defects (69 targeted pass; 1082 full run, 1078 passed, 4 existing Windows symlink skips, 0 failed; NLP-03 rule clustering, adjudication, progression & conflict preservation, NLP-02 extraction_overlay integration, immutable cluster-snapshots.db ledger & FP/FN evaluation landed and advanced to in_progress; publish sheet collaboration/codex/PUBLISH-B58-task.md). Ready to push Batch58 over Batch57 816e2b432ec5bbdb51bcaa8dfa45bf20dbbaf28e and advance MKT-02 or live drill.",
   "tasks": [
     {
       "id": "ENG-01",
@@ -404,7 +404,7 @@
         "src/market_intel/pipeline/process/cluster.py",
         "tests/clustering/"
       ],
-      "status": "planned",
+      "status": "in_progress",
       "estimate_hours": [
         4,
         6
@@ -415,12 +415,15 @@
         "误合并与漏合并分别报告",
         "后续进展与矛盾证据不覆盖历史"
       ],
-      "progress_note": "Batch42 accepted a synthetic fixed-cutoff exact duplicate and ambiguous title candidate planner retaining history and explicit conflict relations. Production clustering and labeled error assessment remain planned. Batch43 scores exact rules on explicitly labeled visible version pairs and separately lists false positives and false negatives. Batch44 measures title-review queue coverage of labeled misses and different-event review load without changing exact scores. Batch45 records explicit synthetic title-review pair decisions at a fixed cutoff with both evidence relations and canonical bundle hashes.",
+      "progress_note": "Batch42-45 synthetic cluster planner, pair evaluator, title-review coverage & adjudication accepted. Batch58 accepted after QA-B58 Round-1 PASS with 0 defects (69 targeted pass; 1082 full run, 1078 passed, 4 existing Windows symlink skips, 0 failed): froze docs/contracts/nlp03-cluster-conflict-v0.1.md, preserved Batch42-45 synthetic cluster functions byte-for-byte in pipeline/process/cluster.py and added formal NLP-03 contracts (event-cluster-snapshot/0.1, cluster-evaluation-report/0.1, cluster-snapshot-record/0.1, cluster-ledger-verification/0.1), code-first exact dedup with strict synthetic/real isolation, title/entity ambiguous candidate queue, anti-lookahead adjudication with fail-closed transitive contradiction check, progression history & unresolved conflict preservation, verified NLP-02 extraction_overlay ingestion & REV-01 handoff, exact Fraction integer bps separate FP/FN evaluation (null zero-denominators), append-only cluster-snapshots.db schema 1 with UPDATE/DELETE/INSERT triggers & read-only verifier, and 4 pure-Python zero-env CLIs (build-cluster-snapshot / commit-cluster-snapshot / verify-cluster-ledger / evaluate-cluster-snapshot). Real-source labeled FP/FN validation remains pending for G4.",
       "evidence": [
         "docs/development-status-plan-20261124-batch42.md",
         "docs/development-status-plan-20261124-batch43.md",
         "docs/development-status-plan-20261124-batch44.md",
-        "docs/development-status-plan-20261124-batch45.md"
+        "docs/development-status-plan-20261124-batch45.md",
+        "docs/contracts/nlp03-cluster-conflict-v0.1.md",
+        "docs/development-status-plan-20261205-batch58.md",
+        "docs/verification/batch-58-review.md"
       ]
     },
     {
@@ -4248,6 +4251,70 @@
       "evidence": [
         "tests/test_batch57_ops01_qa.py",
         "docs/verification/batch-57-review.md"
+      ]
+    }
+  ],
+  "batch58_work_packages": [
+    {
+      "id": "B58-DESIGN",
+      "owner": "antigravity_lead",
+      "depends_on": [
+        "QA-B57"
+      ],
+      "status": "done",
+      "write_paths": [
+        "docs/contracts/nlp03-cluster-conflict-v0.1.md",
+        "collaboration/codex/B58-NLP03-CLUSTER-CONFLICT-task.md",
+        "collaboration/task-board.json",
+        "docs/ACTIVE_CONTEXT.md"
+      ],
+      "acceptance": "Freeze NLP-03 contract (nlp03-cluster-conflict-v0.1.md covering event-cluster-snapshot/0.1, cluster-evaluation-report/0.1, cluster-snapshot-record/0.1, cluster-ledger-verification/0.1, code-first exact dedup, title/entity ambiguous candidates, anti-lookahead adjudication with fail-closed contradiction check, progression history preservation, explicit unresolved conflict preservation, append-only cluster-snapshots.db with triggers & read-only verifier, separate FP/FN integer bps evaluation, NLP-02 extraction_overlay integration & zero-env CLI) and Codex task sheet with Step 0 PUBLISH-B57 19-file push check",
+      "evidence": [
+        "docs/contracts/nlp03-cluster-conflict-v0.1.md",
+        "collaboration/codex/B58-NLP03-CLUSTER-CONFLICT-task.md"
+      ]
+    },
+    {
+      "id": "B58-NLP03-CLUSTER-CONFLICT",
+      "owner": "codex_dev",
+      "depends_on": [
+        "B58-DESIGN"
+      ],
+      "status": "done",
+      "write_paths": [
+        "src/market_intel/pipeline/process/cluster.py",
+        "src/market_intel/cli.py",
+        "tests/clustering/test_nlp03_cluster.py",
+        "docs/development-status-plan-20261205-batch58.md",
+        "collaboration/task-board.json",
+        "docs/ACTIVE_CONTEXT.md"
+      ],
+      "acceptance": "Step 0 verify/push Batch57 per PUBLISH-B57-task.md 19-file whitelist if not yet pushed; keep Batch42-45 synthetic cluster functions untouched and implement formal NLP-03 rule clustering, ambiguous adjudication, progression & conflict preservation, NLP-02 extraction_overlay ingestion, append-only cluster-snapshots.db ledger & read-only verifier, separate FP/FN integer bps evaluation (cluster.py), pure-Python zero-env CLIs build-cluster-snapshot / commit-cluster-snapshot / verify-cluster-ledger / evaluate-cluster-snapshot, and comprehensive offline tests",
+      "evidence": [
+        "collaboration/codex/B58-NLP03-CLUSTER-CONFLICT-task.md",
+        "docs/development-status-plan-20261205-batch58.md",
+        "docs/verification/batch-58-review.md",
+        "Step 0: Batch57 published with exact 19-path allowlist; remote main verified at 816e2b432ec5bbdb51bcaa8dfa45bf20dbbaf28e.",
+        "Developer offline targeted regression: 61 run, 61 passed, 0 skips/failures/errors (33.489 s, exit 0); out/batch58-targeted.log. All 12 Batch58 developer tests passed.",
+        "Developer full scripts/dev.ps1 test: 1074 run, 1070 passed, 4 existing Windows symlink permission skips, 0 failures/errors (369.525 s, exit 0); out/batch58-full.log.",
+        "Accepted after independent QA-B58 Round-1 PASS with 0 defects: 69 targeted pass (34.992 s, exit 0); full scripts/dev.ps1 test 1082 run, 1078 passed, 4 existing Windows symlink permission skips, 0 failures/errors (350.691 s, exit 0)."
+      ]
+    },
+    {
+      "id": "QA-B58",
+      "owner": "independent_qa",
+      "depends_on": [
+        "B58-NLP03-CLUSTER-CONFLICT"
+      ],
+      "status": "done",
+      "write_paths": [
+        "tests/test_batch58_nlp03_qa.py",
+        "docs/verification/batch-58-review.md"
+      ],
+      "acceptance": "Independent adversarial QA review of Codex Batch58 NLP-03 implementation (all 4 contract bidirectional invariants, Batch42-45 zero-regression parity, code-first exact dedup & synthetic/real isolation, anti-lookahead adjudication & transitive contradiction rejection, progression & conflict preservation, NLP-02 extraction_overlay cutoff blocking, exact Fraction integer bps FP/FN evaluation with null zero-denominators, append-only SQLite triggers/pre-Tx1 zero-dirty/read-only preflight, zero-env CLI, WAL/NTFS junction/UNC safety) and full offline regression verification",
+      "evidence": [
+        "tests/test_batch58_nlp03_qa.py",
+        "docs/verification/batch-58-review.md"
       ]
     }
   ]
